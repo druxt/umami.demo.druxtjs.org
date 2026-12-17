@@ -1,0 +1,192 @@
+import { del, set } from 'vue'
+import {
+  isTranslation,
+  labelsFrom,
+  otherLang,
+  runUnlessStale,
+} from '~/utils/babel.mjs'
+import { langcodeOf } from '~/utils/lang'
+
+/**
+ * The page in the other language, for the Babelfish and the language switch.
+ *
+ * Turning the fish on fetches, once, every entity on the page in the other
+ * language, their field labels and the menus, through Druxt's own store
+ * actions, so each is cached as Druxt caches it. A section then swaps
+ * without a request.
+ */
+
+/** The menus the page shows, by machine name. */
+const MENUS = ['main', 'footer']
+
+/** An entity, by its JSON:API type and id. */
+const keyOf = (type, id) => `${type}:${id}`
+
+export const state = () => ({
+  on: false,
+  other: 'es',
+  status: 'idle',
+  path: null,
+  // Every entity a field has rendered for, so prepare() knows what to fetch.
+  registry: {},
+  entities: {},
+  labels: {},
+  menus: {},
+  marked: {},
+  missing: {},
+})
+
+export const getters = {
+  /** The translated resource for an entity, or undefined until it has one. */
+  entity: (state) => (type, id) => state.entities[keyOf(type, id)],
+
+  /** Whether an entity has no translation into the other language. */
+  isMissing: (state) => (type, id) => !!state.missing[keyOf(type, id)],
+
+  /** A field's label in the other language. */
+  label: (state) => (type, mode, field) =>
+    (state.labels[`${type}--${mode}`] || {})[field] ||
+    (state.labels[`${type}--default`] || {})[field],
+}
+
+export const mutations = {
+  setOn(state, on) {
+    state.on = on
+    if (!on) state.marked = {}
+  },
+
+  setStatus(state, { status, path, other }) {
+    state.status = status
+    if (path !== undefined) state.path = path
+    if (other !== undefined) state.other = other
+  },
+
+  register(state, { type, id, mode = 'default' }) {
+    if (!type || !id) return
+    const key = keyOf(type, id)
+    if (!state.registry[key]) set(state.registry, key, { type, id, mode })
+  },
+
+  addEntity(state, { type, id, resource, missing }) {
+    const key = keyOf(type, id)
+    if (missing) set(state.missing, key, true)
+    else set(state.entities, key, resource)
+  },
+
+  addLabels(state, { key, labels }) {
+    set(state.labels, key, labels)
+  },
+
+  addMenu(state, { name, items }) {
+    set(state.menus, name, items)
+  },
+
+  mark(state, id) {
+    set(state.marked, id, true)
+  },
+
+  unmark(state, id) {
+    del(state.marked, id)
+  },
+
+  /** A new page: nothing fetched or marked yet. The fish stays as it was. */
+  reset(state) {
+    state.status = 'idle'
+    state.path = null
+    state.registry = {}
+    state.entities = {}
+    state.labels = {}
+    state.menus = {}
+    state.marked = {}
+    state.missing = {}
+  },
+}
+
+export const actions = {
+  async toggle({ commit, dispatch, state }, on = !state.on) {
+    commit('setOn', on)
+    if (on) await dispatch('prepare')
+  },
+
+  /** Marks or unmarks a section, for a tap. */
+  flip({ commit, state }, id) {
+    commit(state.marked[id] ? 'unmark' : 'mark', id)
+  },
+
+  /**
+   * Fetches the page in the other language: every entity registered or
+   * routed to, their labels, and the menus. Safe to call again: what is
+   * already held is not fetched twice.
+   */
+  async prepare({ commit, dispatch, state, rootState }) {
+    const route = this.$router.currentRoute
+    const other = otherLang(langcodeOf(route.path))
+    if (state.path !== route.path) commit('reset')
+    commit('setStatus', { status: 'loading', path: route.path, other })
+
+    const { props = {} } = (rootState.druxtRouter || {}).route || {}
+    if (props.type && props.uuid) {
+      commit('register', { type: props.type, id: props.uuid, mode: 'full' })
+    }
+
+    const prefix = `/${other}`
+    const tasks = []
+    for (const { type, id, mode } of Object.values(state.registry)) {
+      const key = keyOf(type, id)
+      if (!state.entities[key] && !state.missing[key]) {
+        tasks.push(
+          dispatch(
+            'druxt/getResource',
+            { type, id, prefix },
+            { root: true }
+          ).then((resource) => {
+            const data = (resource || {}).data
+            if (!data) throw new Error(`No ${type} ${id} in ${other}`)
+            commit('addEntity', {
+              type,
+              id,
+              resource: data,
+              missing: !isTranslation(data, other),
+            })
+          })
+        )
+      }
+      for (const display of new Set([mode, 'default'])) {
+        const labelKey = `${type}--${display}`
+        if (state.labels[labelKey]) continue
+        tasks.push(
+          dispatch(
+            'druxtSchema/get',
+            {
+              resourceType: type,
+              mode: display,
+              schemaType: 'view',
+              langcode: other,
+            },
+            { root: true }
+          ).then((schema) =>
+            commit('addLabels', { key: labelKey, labels: labelsFrom(schema) })
+          )
+        )
+      }
+    }
+    for (const name of MENUS) {
+      if (state.menus[name]) continue
+      tasks.push(
+        dispatch('druxtMenu/get', { name, prefix }, { root: true }).then(
+          (items) => commit('addMenu', { name, items: items || [] })
+        )
+      )
+    }
+
+    const result = await runUnlessStale(
+      () => this.$router.currentRoute.path,
+      () => Promise.allSettled(tasks)
+    )
+    // The page changed while this ran: the new page's own prepare() holds
+    // the store now, started by the route change.
+    if (result.stale) return
+    const failed = result.value.filter((r) => r.status === 'rejected')
+    commit('setStatus', { status: failed.length ? 'partial' : 'ready' })
+  },
+}
