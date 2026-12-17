@@ -1,9 +1,12 @@
 /**
- * Which flag to show beside a language, from the visitor's own language list.
+ * Which flag to show beside a language, from where the visitor is.
  *
  * A flag stands for a country, not a language, so the flag follows the
- * visitor: English with en-AU in the browser's list shows Australia's, with
- * en-GB the United Kingdom's. Nothing leaves the browser to find this out.
+ * visitor. The clock's time zone says where they are, and wins when that
+ * country speaks the language: Chrome in Australia commonly reports en-US,
+ * and Australia/Sydney still shows Australia's flag beside English. Then
+ * the browser's own language list: en-GB, es-MX. Nothing leaves the browser
+ * to find this out.
  */
 
 /** The flag for a language when the browser names no country for it. */
@@ -48,19 +51,91 @@ const emojiOf = (region) =>
   )
 
 /**
+ * Time zones of the countries that speak the site's languages, by zone
+ * prefix or whole zone. Zones elsewhere, or shared ones such as UTC, name
+ * no country.
+ */
+const ZONES = {
+  en: [
+    ['Australia/', 'AU'],
+    ['Antarctica/Macquarie', 'AU'],
+    ['Pacific/Auckland', 'NZ'],
+    ['Pacific/Chatham', 'NZ'],
+    ['Europe/London', 'GB'],
+    ['Europe/Belfast', 'GB'],
+    ['Europe/Dublin', 'IE'],
+    ['America/New_York', 'US'],
+    ['America/Chicago', 'US'],
+    ['America/Denver', 'US'],
+    ['America/Los_Angeles', 'US'],
+    ['America/Phoenix', 'US'],
+    ['America/Anchorage', 'US'],
+    ['America/Detroit', 'US'],
+    ['America/Boise', 'US'],
+    ['America/Indiana/', 'US'],
+    ['America/Kentucky/', 'US'],
+    ['America/North_Dakota/', 'US'],
+    ['Pacific/Honolulu', 'US'],
+    ['America/Toronto', 'CA'],
+    ['America/Vancouver', 'CA'],
+    ['America/Edmonton', 'CA'],
+    ['America/Winnipeg', 'CA'],
+    ['America/Halifax', 'CA'],
+    ['America/St_Johns', 'CA'],
+    ['America/Regina', 'CA'],
+  ],
+  es: [
+    ['Europe/Madrid', 'ES'],
+    ['Atlantic/Canary', 'ES'],
+    ['Africa/Ceuta', 'ES'],
+    ['America/Mexico_City', 'MX'],
+    ['America/Cancun', 'MX'],
+    ['America/Monterrey', 'MX'],
+    ['America/Merida', 'MX'],
+    ['America/Tijuana', 'MX'],
+    ['America/Chihuahua', 'MX'],
+    ['America/Hermosillo', 'MX'],
+    ['America/Mazatlan', 'MX'],
+    ['America/Matamoros', 'MX'],
+    ['America/Bahia_Banderas', 'MX'],
+    ['America/Argentina/', 'AR'],
+    ['America/Buenos_Aires', 'AR'],
+    ['America/Bogota', 'CO'],
+    ['America/Santiago', 'CL'],
+    ['America/Punta_Arenas', 'CL'],
+    ['Pacific/Easter', 'CL'],
+    ['America/Lima', 'PE'],
+  ],
+}
+
+/** The country a time zone is in, when it speaks the language. */
+const zoneRegion = (langcode, timeZone) => {
+  const zone = String(timeZone || '')
+  const hit = (ZONES[langcode] || []).find(([name]) =>
+    name.endsWith('/') ? zone.startsWith(name) : zone === name
+  )
+  return hit ? hit[1] : null
+}
+
+/**
  * The flag for a language.
  *
  * @param {string} langcode - The language the flag sits beside, such as `en`.
  * @param {string[]} [languages] - The browser's languages, most preferred first.
  * @param {object} [options]
  * @param {boolean} [options.windows] - The browser runs on Windows.
+ * @param {string} [options.timeZone] - The clock's IANA time zone.
  * @returns {{ region: string, emoji: string, svg: boolean, fallback: boolean }}
  *   The country, its emoji, whether to draw the SVG instead, and whether to
  *   show the language code because neither would show as a flag.
  */
-export function flagFor(langcode, languages, { windows = false } = {}) {
-  let region = DEFAULT_REGION[langcode] || 'GB'
-  for (const tag of languages || []) {
+export function flagFor(
+  langcode,
+  languages,
+  { windows = false, timeZone } = {}
+) {
+  let region = zoneRegion(langcode, timeZone)
+  for (const tag of region ? [] : languages || []) {
     const [lang, country] = String(tag).split('-')
     if (lang.toLowerCase() !== langcode) continue
     const code = String(country || '').toUpperCase()
@@ -69,6 +144,7 @@ export function flagFor(langcode, languages, { windows = false } = {}) {
       break
     }
   }
+  region = region || DEFAULT_REGION[langcode] || 'GB'
   const svg = windows && SVG_REGIONS.includes(region)
   return { region, emoji: emojiOf(region), svg, fallback: windows && !svg }
 }

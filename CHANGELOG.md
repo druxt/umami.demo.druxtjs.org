@@ -12,11 +12,13 @@ The demo is a site without releases, so changes are grouped by date.
 - Changing language keeps the reader's place. The page in the new language
   replaces the old one where it stands, with no blank page between them and
   no jump to the top, because its content is fetched before the address
-  changes.
-- The language switch shows each language with a flag, chosen from the
-  visitor's own browser languages. A browser set to Australian English sees
-  Australia's flag beside English, and one that doesn't name a country sees
-  the United Kingdom's. The switch is in the masthead from tablet width up,
+  changes. An editor keeps the edit form open, and a visitor who switches
+  from the menu keeps the menu open.
+- The language switch shows each language with a flag for where the
+  visitor is, found in the browser: the clock's time zone first, so a
+  browser in Sydney set to American English still sees Australia's flag
+  beside English, then the browser's own languages. One that names no
+  country sees the United Kingdom's. The switch is in the masthead from tablet width up,
   so changing language no longer means opening the menu. Windows, whose
   emoji font draws a flag as two letters, gets a drawn flag instead.
 - The demo resets itself to its fresh content every day at 16:00 UTC, and

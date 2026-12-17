@@ -47,7 +47,9 @@
           </template>
         </DruxtMenu>
 
-        <AppLangSwitch placement="drawer" @switch="hide" />
+        <!-- Changing language keeps the drawer open: the page changes
+             behind it, in place, and the menu with it. -->
+        <AppLangSwitch placement="drawer" />
 
         <!-- The promo layer stays confined to blue. Moving these four links
              here is what lets the demo bar hold one row on a phone. -->
@@ -88,6 +90,7 @@
 <script>
 import { BIconX } from 'bootstrap-vue'
 import { demoMixin } from '~/utils/demo'
+import { langcodeOf } from '~/utils/lang'
 
 export default {
   components: { BIconX },
@@ -102,9 +105,13 @@ export default {
   },
 
   watch: {
-    /** A link in the drawer opens a new page, which starts at the top. */
-    '$route.path'() {
-      this.scrollY = 0
+    /**
+     * A link in the drawer opens a new page, which starts at the top. A
+     * language switch is the same page, so the reader goes back to where
+     * they were when the drawer closes.
+     */
+    '$route.path'(to, from) {
+      if (langcodeOf(to) === langcodeOf(from)) this.scrollY = 0
     },
   },
 

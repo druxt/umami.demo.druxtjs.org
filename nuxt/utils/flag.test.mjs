@@ -49,3 +49,25 @@ test('Windows gets an SVG where one ships, and the code otherwise', () => {
   assert.equal(elsewhere.svg, false)
   assert.equal(elsewhere.fallback, false)
 })
+
+test('the time zone names the country before the browser language does', () => {
+  // Chrome in Australia commonly reports en-US.
+  assert.equal(region('en', ['en-US'], { timeZone: 'Australia/Sydney' }), 'AU')
+  assert.equal(region('en', ['en'], { timeZone: 'Australia/Perth' }), 'AU')
+  assert.equal(region('en', ['en-US'], { timeZone: 'Pacific/Auckland' }), 'NZ')
+  assert.equal(region('en', ['en-US'], { timeZone: 'Europe/London' }), 'GB')
+  assert.equal(region('es', ['es'], { timeZone: 'America/Mexico_City' }), 'MX')
+  assert.equal(
+    region('es', ['es'], { timeZone: 'America/Argentina/Buenos_Aires' }),
+    'AR'
+  )
+})
+
+test('a time zone where the language is not spoken leaves the browser to decide', () => {
+  // In Australia, Spanish keeps the browser's region or the default.
+  assert.equal(region('es', ['es-MX'], { timeZone: 'Australia/Sydney' }), 'MX')
+  assert.equal(region('es', ['en-AU'], { timeZone: 'Australia/Sydney' }), 'ES')
+  assert.equal(region('en', ['en-AU'], { timeZone: 'Europe/Madrid' }), 'AU')
+  assert.equal(region('en', ['en-AU'], { timeZone: 'Etc/UTC' }), 'AU')
+  assert.equal(region('en', ['en-AU'], { timeZone: undefined }), 'AU')
+})

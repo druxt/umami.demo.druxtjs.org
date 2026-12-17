@@ -85,10 +85,19 @@ export default {
     const nav = window.navigator || {}
     const platform = (nav.userAgentData || {}).platform || nav.platform || ''
     const languages = nav.languages || [nav.language].filter(Boolean)
+    let timeZone
+    try {
+      timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone
+    } catch (e) {
+      // No time zone to go by: the browser's languages decide.
+    }
     this.flags = Object.fromEntries(
       LANGCODES.map((code) => [
         code,
-        flagFor(code, languages, { windows: /^win/i.test(platform) }),
+        flagFor(code, languages, {
+          windows: /^win/i.test(platform),
+          timeZone,
+        }),
       ])
     )
   },
@@ -96,7 +105,9 @@ export default {
   methods: {
     /** The same page in another language: see plugins/lang-switch.client.js. */
     onSwitch(code) {
-      if (code !== this.current) languageSwitch.set(this.path(code))
+      if (code !== this.current) {
+        languageSwitch.set(this.path(code).split('#')[0])
+      }
       this.$emit('switch', code)
     },
   },

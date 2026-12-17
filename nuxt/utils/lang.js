@@ -97,8 +97,13 @@ export const langSwitchMixin = {
   },
 
   methods: {
+    /**
+     * The page in another language, on the same tab: `#edit` stays, so an
+     * editor switching language keeps the form open.
+     */
     path(code) {
-      return this.langPaths[code] || switchPath(this.$route.path, code)
+      const path = this.langPaths[code] || switchPath(this.$route.path, code)
+      return path + (this.$route.hash || '')
     },
   },
 }

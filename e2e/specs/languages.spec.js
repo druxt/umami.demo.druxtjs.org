@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-const { visit } = require('./helpers')
+const { openEdit, visit } = require('./helpers')
 
 // A Spanish page is Spanish all the way down: Drupal's content, the views
 // (which the JSON:API index does not list, so their URLs once lost the
@@ -115,18 +115,21 @@ test.describe('language switch', () => {
     await context.close()
   })
 
-  for (const [locale, path, lang, region] of [
-    ['en-AU', '/en', 'en', 'AU'],
-    ['en-GB', '/en', 'en', 'GB'],
-    ['en-US', '/en', 'en', 'US'],
-    ['es-MX', '/es', 'es', 'MX'],
-    ['en', '/en', 'en', 'GB'],
+  for (const [locale, timezoneId, path, lang, region] of [
+    ['en-AU', 'UTC', '/en', 'en', 'AU'],
+    ['en-GB', 'UTC', '/en', 'en', 'GB'],
+    ['en-US', 'UTC', '/en', 'en', 'US'],
+    ['es-MX', 'UTC', '/es', 'es', 'MX'],
+    ['en', 'UTC', '/en', 'en', 'GB'],
+    // Chrome in Australia commonly reports en-US: the clock says where.
+    ['en-US', 'Australia/Sydney', '/en', 'en', 'AU'],
   ]) {
-    test(`a browser in ${locale} sees the ${region} flag`, async ({
+    test(`a browser in ${locale} at ${timezoneId} sees the ${region} flag`, async ({
       browser,
     }) => {
       const context = await browser.newContext({
         locale,
+        timezoneId,
         viewport: { width: 1280, height: 800 },
       })
       const page = await context.newPage()
@@ -184,6 +187,50 @@ test.describe('switching in place', () => {
     expect(frames.filter((shown) => !shown)).toHaveLength(0)
     const after = await page.evaluate(() => window.scrollY)
     expect(Math.abs(after - before)).toBeLessThan(80)
+    await context.close()
+  })
+})
+
+test.describe('switching from the menu', () => {
+  test('the menu stays open and changes language with the page', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 851 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await visit(page, '/en/recipes/crema-catalana')
+    await page.click('button.masthead__toggle')
+    const spanish = page.locator('.drawer__lang-btn[hreflang="es"]')
+    await expect(spanish).toBeVisible()
+    await spanish.tap()
+    await page.waitForURL(/\/es\/recipes\/crema-catalana$/)
+    await expect(page.locator('.drawer__menu')).toContainText('Recetas')
+    await expect(spanish).toBeVisible()
+    await expect(spanish).toHaveClass(/is-active/)
+    await context.close()
+  })
+})
+
+test.describe('switching while editing', () => {
+  test('the form stays open, in the other language', async ({ browser }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    })
+    const page = await context.newPage()
+    await openEdit(page, '/en/recipes/crema-catalana')
+    const spanish = page.locator('.masthead__lang a[hreflang="es"]')
+    await expect(spanish).toHaveAttribute(
+      'href',
+      '/es/recipes/crema-catalana#edit',
+    )
+    await spanish.click()
+    await page.waitForURL(/\/es\/recipes\/crema-catalana#edit$/)
+    await expect(page.locator('.edit-form')).toBeVisible()
+    await expect(page.locator('#title')).toHaveValue(/Crema catalana/)
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
     await context.close()
   })
 })
