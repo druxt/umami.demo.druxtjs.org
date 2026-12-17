@@ -1894,8 +1894,8 @@ html.druxt-inspector {
       order: 4;
     }
 
-    .masthead__menu,
-    .masthead__lang {
+    // The language switch stays: changing language shouldn't need the menu.
+    .masthead__menu {
       display: none;
     }
   }

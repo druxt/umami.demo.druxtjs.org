@@ -47,17 +47,7 @@
           </template>
         </DruxtMenu>
 
-        <div class="drawer__lang">
-          <nuxt-link
-            v-for="code in ['en', 'es']"
-            :key="code"
-            :class="['drawer__lang-btn', { 'is-active': code === current }]"
-            :to="path(code)"
-            @click.native="hide"
-          >
-            {{ code.toUpperCase() }}
-          </nuxt-link>
-        </div>
+        <AppLangSwitch placement="drawer" @switch="hide" />
 
         <!-- The promo layer stays confined to blue. Moving these four links
              here is what lets the demo bar hold one row on a phone. -->
@@ -98,15 +88,11 @@
 <script>
 import { BIconX } from 'bootstrap-vue'
 import { demoMixin } from '~/utils/demo'
-import { langSwitchMixin } from '~/utils/lang'
 
 export default {
   components: { BIconX },
 
-  // The language buttons: each one to that language's version of the page.
-  mixins: [demoMixin, langSwitchMixin],
-
-  fetchKey: 'lang-switch-drawer',
+  mixins: [demoMixin],
 
   data: () => ({ focusSearch: false }),
 

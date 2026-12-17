@@ -9,6 +9,12 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Added
 
+- The language switch shows each language with a flag, chosen from the
+  visitor's own browser languages. A browser set to Australian English sees
+  Australia's flag beside English, and one that doesn't name a country sees
+  the United Kingdom's. The switch is in the masthead from tablet width up,
+  so changing language no longer means opening the menu. Windows, whose
+  emoji font draws a flag as two letters, gets a drawn flag instead.
 - The demo resets itself to its fresh content every day at 16:00 UTC, and
   the same reset can be run on demand as a Lagoon task. One reset runs at a
   time, whether the route, the cron or the task starts it.

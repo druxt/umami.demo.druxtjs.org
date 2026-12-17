@@ -94,3 +94,47 @@ test.describe('languages', () => {
     await expect(page.locator('.site-footer')).toContainText('Recipes')
   })
 })
+
+// The switch shows each language with a flag, and the flag follows the
+// visitor: the browser's own language list names the country.
+test.describe('language switch', () => {
+  test('a tablet changes language without opening the menu', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 820, height: 1180 },
+      hasTouch: true,
+    })
+    const page = await context.newPage()
+    await visit(page, '/en')
+    const spanish = page.locator('.masthead__lang a[hreflang="es"]')
+    await expect(spanish).toBeVisible()
+    await expect(spanish).toHaveAccessibleName('Español')
+    await spanish.click()
+    await page.waitForURL(/\/es/)
+    await context.close()
+  })
+
+  for (const [locale, path, lang, region] of [
+    ['en-AU', '/en', 'en', 'AU'],
+    ['en-GB', '/en', 'en', 'GB'],
+    ['en-US', '/en', 'en', 'US'],
+    ['es-MX', '/es', 'es', 'MX'],
+    ['en', '/en', 'en', 'GB'],
+  ]) {
+    test(`a browser in ${locale} sees the ${region} flag`, async ({
+      browser,
+    }) => {
+      const context = await browser.newContext({
+        locale,
+        viewport: { width: 1280, height: 800 },
+      })
+      const page = await context.newPage()
+      await visit(page, path)
+      await expect(
+        page.locator(`.masthead__lang a[hreflang="${lang}"]`),
+      ).toHaveAttribute('data-region', region)
+      await context.close()
+    })
+  }
+})
