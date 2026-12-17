@@ -78,6 +78,8 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Fixed
 
+- A navigation while the language switch is still finding the page's
+  translations leaves links to the page that is showing, not the one before.
 - On the live domain, Umami Go, live updates and presence connect again. The
   domain's CDN does not pass WebSockets, so production opens its socket on its
   own Lagoon route, named in the runtime config as `socketsOrigin`.
