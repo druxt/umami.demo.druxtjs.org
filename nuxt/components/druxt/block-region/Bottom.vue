@@ -7,30 +7,40 @@
       <slot name="umami_disclaimer" />
     </div>
 
-    <DruxtMenu
+    <!-- Each column is a Babelfish section: the menu as Drupal holds it in
+         the other language, the demo links in the site's own strings. -->
+    <AppBabel
+      id="site:footer-menu"
+      v-slot="{ t, title }"
       class="site-footer__col site-footer__col--menu"
-      component="nav"
-      name="footer"
+      menu="footer"
+      tag="nav"
     >
-      <template #default="{ items }">
-        <span class="site-footer__kicker">{{ $t('site.magazine') }}</span>
-        <DruxtMenuItem
-          v-for="item in items"
-          :key="item.entity.id"
-          :item="item"
-        />
-      </template>
+      <DruxtMenu class="site-footer__menu" component="div" name="footer">
+        <template #default="{ items }">
+          <span class="site-footer__kicker">{{ t('site.magazine') }}</span>
+          <DruxtMenuItem
+            v-for="item in items"
+            :key="item.entity.id"
+            :item="item"
+          />
+        </template>
 
-      <template #item="{ item: { entity }, to }">
-        <nuxt-link class="site-footer__link" :to="to">
-          {{ entity.attributes.title }}
-        </nuxt-link>
-      </template>
-    </DruxtMenu>
+        <template #item="{ item: { entity }, to }">
+          <nuxt-link class="site-footer__link" :to="to">
+            {{ title(entity) }}
+          </nuxt-link>
+        </template>
+      </DruxtMenu>
+    </AppBabel>
 
-    <div class="site-footer__col site-footer__col--demo">
+    <AppBabel
+      id="site:footer-demo"
+      v-slot="{ t }"
+      class="site-footer__col site-footer__col--demo"
+    >
       <span class="site-footer__kicker site-footer__kicker--demo">{{
-        $t('site.thisDemo')
+        t('site.thisDemo')
       }}</span>
       <nuxt-link
         class="site-footer__link site-footer__link--demo"
@@ -51,7 +61,7 @@
       >
         {{ link.title }}
       </a>
-    </div>
+    </AppBabel>
 
     <!-- The disclaimer block's copyright, on its own line under the columns. -->
     <!-- eslint-disable-next-line vue/no-v-html -->

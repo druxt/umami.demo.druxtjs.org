@@ -126,6 +126,7 @@ export default {
     { src: '~/plugins/i18n.js' },
     // A language switch fills the store first and keeps the scroll position.
     { src: '~/plugins/lang-switch.client.js' },
+    { src: '~/plugins/babelfish.client.js' },
     { src: '~/plugins/vuex-persistedstate.client.js' },
     // Tags every Druxt component for the dev overlay.
     { src: '~/plugins/druxt-inspector.client.js' },

@@ -1,8 +1,11 @@
 <template>
-  <component :is="wrapper.component" v-bind="wrapper.props">
+  <component
+    :is="wrapper.component"
+    v-bind="{ ...wrapper.props, ...babelAttrs }"
+  >
     <!-- Label: Above -->
     <div v-if="$scopedSlots['label-above']">
-      <h3>{{ schema.label.text }}</h3>
+      <h3>{{ babelLabel }}</h3>
     </div>
 
     <!-- Label: Inline -->
@@ -28,10 +31,11 @@
 
 <script>
 import { DruxtFieldMixin } from 'druxt-entity'
+import { babelField } from '~/mixins/babel'
 import { draftDiffable, listRows } from '~/utils/draft-diff'
 
 export default {
-  mixins: [draftDiffable, DruxtFieldMixin],
+  mixins: [draftDiffable, DruxtFieldMixin, babelField],
   computed: {
     rows() {
       return listRows(this.textDiff(this.schema.id), this.items)

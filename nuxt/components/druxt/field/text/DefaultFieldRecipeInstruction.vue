@@ -1,6 +1,9 @@
 <template>
-  <component :is="wrapper.component" v-bind="wrapper.props">
-    <h3 v-if="$scopedSlots['label-above']">{{ schema.label.text }}</h3>
+  <component
+    :is="wrapper.component"
+    v-bind="{ ...wrapper.props, ...babelAttrs }"
+  >
+    <h3 v-if="$scopedSlots['label-above']">{{ babelLabel }}</h3>
 
     <!-- Prose before the list, such as a note on preparation. -->
     <!-- eslint-disable vue/no-v-html -->
@@ -54,10 +57,11 @@
 
 <script>
 import { DruxtFieldMixin } from 'druxt-entity'
+import { babelField } from '~/mixins/babel'
 import { draftDiffable, listRows, plain } from '~/utils/draft-diff'
 
 export default {
-  mixins: [draftDiffable, DruxtFieldMixin],
+  mixins: [draftDiffable, DruxtFieldMixin, babelField],
 
   computed: {
     list() {

@@ -40,7 +40,11 @@
 
         <AppAccountLink class="masthead__account" />
 
-        <AppLangSwitch placement="header" />
+        <AppLangSwitch placement="header">
+          <template #fish>
+            <client-only><AppBabelfishButton /></client-only>
+          </template>
+        </AppLangSwitch>
       </div>
     </div>
   </div>

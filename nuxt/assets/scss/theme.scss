@@ -6952,3 +6952,85 @@ $go-kinds: (
   width: 100%;
   object-fit: cover;
 }
+
+// ---------------------------------------------------------------- babelfish
+
+// The footer menu's own element sits inside its Babelfish section and
+// leaves the column's layout to the column.
+.site-footer__menu {
+  display: contents;
+}
+
+// With the fish on, the cursor is the fish and each section shows where it
+// starts and ends: Drupal's content underlined in spice, the site's own
+// strings in teal, so a visitor sees which text comes from where.
+body.is-babelfish {
+  cursor: url('/babelfish.svg') 4 16, auto;
+
+  a,
+  button,
+  [data-babel] {
+    cursor: url('/babelfish.svg') 4 16, auto;
+  }
+
+  [data-babel-control],
+  [data-babel-control] * {
+    cursor: pointer;
+  }
+
+  [data-babel] {
+    outline: 1px dashed transparent;
+    outline-offset: 4px;
+    transition: outline-color 0.15s ease;
+  }
+
+  [data-babel-source='drupal']:hover,
+  [data-babel-source='drupal'][data-babel-active] {
+    outline-color: $spice;
+  }
+
+  [data-babel-source='site']:hover,
+  [data-babel-source='site'][data-babel-active] {
+    outline-color: $druxt-teal;
+  }
+}
+
+// A section with no translation keeps its text and says so.
+[data-babel-missing] {
+  position: relative;
+
+  &::after {
+    background: $ink;
+    border-radius: 2px;
+    color: $paper;
+    content: attr(data-babel-missing);
+    font: 600 0.75rem/1.4 $sans;
+    left: 0;
+    padding: 0.125rem 0.5rem;
+    position: absolute;
+    top: -1.5rem;
+    z-index: 5;
+  }
+
+  animation: babel-shake 0.3s ease;
+}
+
+@keyframes babel-shake {
+  25% {
+    transform: translateX(-3px);
+  }
+
+  75% {
+    transform: translateX(3px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-babel-missing] {
+    animation: none;
+  }
+
+  body.is-babelfish [data-babel] {
+    transition: none;
+  }
+}

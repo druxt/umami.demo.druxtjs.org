@@ -1,0 +1,166 @@
+import { sectionId } from '~/utils/babel.mjs'
+
+/**
+ * The Babelfish in Umami's Druxt templates: a section is one field of one
+ * entity, shown in the other language while the fish is over it (or it has
+ * been tapped). The page in the other language is in the `babel` store.
+ */
+
+/** The JSON:API value of a field on a resource: an attribute or a relationship. */
+const fieldOf = (resource, field) => {
+  const { attributes = {}, relationships = {} } = resource || {}
+  if (field in attributes) return attributes[field]
+  if (field in relationships) return relationships[field]
+  return undefined
+}
+
+/** The attributes that make an element a section, for v-bind. */
+const sectionAttrs = (vm, id, active, missing) => {
+  if (!id) return {}
+  const { other } = vm.$store.state.babel
+  return {
+    'data-babel': id,
+    'data-babel-source': 'drupal',
+    'data-babel-active': active ? '' : undefined,
+    'data-babel-missing':
+      active && missing
+        ? vm.$t('babel.missing', { lang: vm.$t(`lang.${other}`) })
+        : undefined,
+    lang: active && !missing ? other : undefined,
+  }
+}
+
+/**
+ * For an entity template: `babelText('title')` reads a field in the language
+ * showing for it, and `babelSection('title')` marks the element holding it.
+ * Expects `entity` (DruxtEntityMixin).
+ */
+export const babelEntity = {
+  mounted() {
+    const { type, id } = this.entity || {}
+    this.$store.commit('babel/register', { type, id, mode: this.mode })
+  },
+
+  methods: {
+    babelId(field) {
+      const { type, id } = this.entity || {}
+      return type && id ? sectionId(type, id, field) : null
+    },
+
+    babelShows(field) {
+      const { type, id } = this.entity || {}
+      return (
+        this.$store.getters['babel/active'](this.babelId(field)) &&
+        !this.$store.getters['babel/isMissing'](type, id)
+      )
+    },
+
+    babelText(field) {
+      const { type, id, attributes = {} } = this.entity || {}
+      if (!this.babelShows(field)) return attributes[field]
+      const value = fieldOf(this.$store.getters['babel/entity'](type, id), field)
+      return value === undefined ? attributes[field] : value
+    },
+
+    /** A field's label from Drupal, in the other language while it shows. */
+    babelLabel(field, fallback) {
+      if (!this.babelShows(field)) return fallback
+      const { type } = this.entity || {}
+      return this.$store.getters['babel/label'](type, this.mode, field) || fallback
+    },
+
+    /** One of the site's strings, in the language showing for a field. */
+    babelT(field, key, values) {
+      return this.babelShows(field)
+        ? this.$t(key, this.$store.state.babel.other, values)
+        : this.$t(key, values)
+    },
+
+    babelSection(field) {
+      const { type, id } = this.entity || {}
+      const sid = this.babelId(field)
+      return sectionAttrs(
+        this,
+        sid,
+        this.$store.getters['babel/active'](sid),
+        this.$store.getters['babel/isMissing'](type, id)
+      )
+    },
+  },
+}
+
+/**
+ * For a field wrapper, after DruxtFieldMixin: `items` answers in the other
+ * language while the field's section shows, so a wrapper that reads `items`
+ * swaps with no change to its template. `babelModel` is the same for one
+ * that reads `model`. The field's own `model` is never written, so nothing
+ * reaches the entity or an edit form.
+ */
+export const babelField = {
+  computed: {
+    babelOwner() {
+      for (let vm = this.$parent; vm; vm = vm.$parent) {
+        const { type, id } = vm.entity || {}
+        if (type && id) return { type, id, mode: vm.mode }
+      }
+      return null
+    },
+
+    babelId: ({ babelOwner, schema }) =>
+      babelOwner && schema ? sectionId(babelOwner.type, babelOwner.id, schema.id) : null,
+
+    babelActive() {
+      return (
+        ((this.schema || {}).config || {}).schemaType === 'view' &&
+        this.$store.getters['babel/active'](this.babelId)
+      )
+    },
+
+    babelMissing() {
+      const { type, id } = this.babelOwner || {}
+      return this.$store.getters['babel/isMissing'](type, id)
+    },
+
+    babelModel() {
+      if (!this.babelActive || this.babelMissing) return this.model
+      const { type, id } = this.babelOwner
+      const value = fieldOf(this.$store.getters['babel/entity'](type, id), this.schema.id)
+      return value === undefined ? this.model : value
+    },
+
+    babelLabel() {
+      const fallback = ((this.schema || {}).label || {}).text
+      if (!this.babelActive || this.babelMissing) return fallback
+      const { type, mode } = this.babelOwner
+      return this.$store.getters['babel/label'](type, mode, this.schema.id) || fallback
+    },
+
+    babelAttrs() {
+      return sectionAttrs(this, this.babelId, this.babelActive, this.babelMissing)
+    },
+
+    // DruxtFieldMixin's own, reading babelModel in place of model.
+    items: ({ babelModel: model, relationship, schema }) => {
+      if (typeof model === 'undefined' || model === null) return []
+      if (relationship) {
+        const items = Array.isArray(model.data) ? [...model.data] : [{ ...model.data }]
+        return items.map((item) => ({
+          type: item.type || (item.data || {}).type,
+          uuid: item.id || (item.data || {}).id,
+          mode: ((schema.settings || {}).display || {}).view_mode || 'default',
+        }))
+      }
+      return Array.isArray(model) ? [...model] : [model]
+    },
+  },
+
+  mounted() {
+    if (this.babelOwner) this.$store.commit('babel/register', this.babelOwner)
+    // A referenced entity, such as a tag, has its own name to translate.
+    if (this.relationship) {
+      for (const { type, uuid } of this.items) {
+        this.$store.commit('babel/register', { type, id: uuid })
+      }
+    }
+  },
+}
