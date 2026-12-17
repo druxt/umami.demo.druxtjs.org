@@ -215,6 +215,41 @@ test.describe('switching from the menu', () => {
 })
 
 test.describe('switching while editing', () => {
+  test('the form never leaves the screen, and the page stays put', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the masthead languages show from md up')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openEdit(page, '/en/recipes/crema-catalana')
+    await page.waitForTimeout(1000)
+    await page.evaluate(() => window.scrollTo(0, 600))
+    // Every frame from the click until the new form settles: whether a form
+    // shows (the new one or the still copy of the old), and the scroll.
+    await page.evaluate(() => {
+      window.__frames = []
+      const t0 = performance.now()
+      const tick = () => {
+        window.__frames.push({
+          form: !!document.querySelector('.edit-form, .edit-form-still'),
+          y: Math.round(window.scrollY),
+        })
+        if (performance.now() - t0 < 2500) requestAnimationFrame(tick)
+      }
+      requestAnimationFrame(tick)
+    })
+    // A click from the page itself: Playwright's own would scroll the link
+    // into view first.
+    await page.evaluate(() =>
+      document.querySelector('.masthead__lang a[hreflang="es"]').click(),
+    )
+    await page.waitForURL(/\/es\/recipes\/crema-catalana#edit$/)
+    await page.waitForTimeout(2700)
+    const frames = await page.evaluate(() => window.__frames)
+    expect(frames.filter((f) => !f.form)).toEqual([])
+    expect(frames.filter((f) => Math.abs(f.y - 600) > 40)).toEqual([])
+  })
+
   test('the form stays open, in the other language', async ({ browser }) => {
     const context = await browser.newContext({
       viewport: { width: 1280, height: 800 },

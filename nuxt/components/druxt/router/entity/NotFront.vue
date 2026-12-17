@@ -43,7 +43,7 @@
     <!-- The diff host marks a draft's changes in the rendered view: each
          field wrapper reads its own diff through it. -->
     <DiffHost
-      v-show="mode === 'view'"
+      v-show="mode === 'view' || !editable"
       :document="draftDiff"
       :active="!!draftDiff"
       :resolve="resolveEntity"
@@ -76,8 +76,15 @@ export default {
 
   mixins: [DruxtRouterMixin, langMixin],
 
-  data: () => ({
-    mode: 'view',
+  data: (vm) => ({
+    // A page reached from another one, as a language switch while editing
+    // is, opens in the mode its URL asks for, rather than showing the view
+    // for a frame first. The first page always starts as the server sent it,
+    // in the view, so it hydrates; mounted() opens the form after that.
+    mode:
+      process.client && vm.$root._isMounted && vm.$route.hash === '#edit'
+        ? 'edit'
+        : 'view',
     tabs: [
       { id: 'view', label: 'nav.view' },
       { id: 'edit', label: 'nav.edit' },
@@ -109,6 +116,27 @@ export default {
     },
   },
 
+  watch: {
+    /** A new route is a new page: back to the rendered view. */
+    'route.props.uuid'() {
+      this.mode = this.$route.hash === '#edit' ? 'edit' : 'view'
+    },
+
+    mode(mode) {
+      const hash = mode === 'edit' ? '#edit' : ''
+      if (this.$route.hash !== hash) {
+        this.$router.replace({ path: this.$route.path, hash })
+      }
+    },
+  },
+
+  /** `#edit` on the URL opens the form, so an edit link can be shared. */
+  mounted() {
+    if (this.editable && this.$route.hash === '#edit') {
+      this.mode = 'edit'
+    }
+  },
+
   methods: {
     /** The element rendering an entity on this page, for the diff host. */
     resolveEntity(uuid) {
@@ -129,27 +157,6 @@ export default {
       visit(this)
       return found
     },
-  },
-
-  watch: {
-    /** A new route is a new page: back to the rendered view. */
-    'route.props.uuid'() {
-      this.mode = this.$route.hash === '#edit' ? 'edit' : 'view'
-    },
-
-    mode(mode) {
-      const hash = mode === 'edit' ? '#edit' : ''
-      if (this.$route.hash !== hash) {
-        this.$router.replace({ path: this.$route.path, hash })
-      }
-    },
-  },
-
-  /** `#edit` on the URL opens the form, so an edit link can be shared. */
-  mounted() {
-    if (this.editable && this.$route.hash === '#edit') {
-      this.mode = 'edit'
-    }
   },
 }
 </script>

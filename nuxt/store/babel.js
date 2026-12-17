@@ -27,6 +27,8 @@ export const state = () => ({
   other: 'es',
   status: 'idle',
   path: null,
+  // The section under the pointer, on a screen with one.
+  hover: null,
   // Every entity a field has rendered for, so prepare() knows what to fetch.
   registry: {},
   entities: {},
@@ -37,6 +39,10 @@ export const state = () => ({
 })
 
 export const getters = {
+  /** Whether a section shows in the other language now. */
+  active: (state) => (id) =>
+    state.on && !!id && (state.hover === id || !!state.marked[id]),
+
   /** The translated resource for an entity, or undefined until it has one. */
   entity: (state) => (type, id) => state.entities[keyOf(type, id)],
 
@@ -52,7 +58,14 @@ export const getters = {
 export const mutations = {
   setOn(state, on) {
     state.on = on
-    if (!on) state.marked = {}
+    if (!on) {
+      state.marked = {}
+      state.hover = null
+    }
+  },
+
+  setHover(state, id) {
+    state.hover = id || null
   },
 
   setStatus(state, { status, path, other }) {
@@ -99,6 +112,7 @@ export const mutations = {
     state.menus = {}
     state.marked = {}
     state.missing = {}
+    state.hover = null
   },
 }
 
@@ -112,17 +126,33 @@ export const actions = {
    * Puts another language's version of a page in Druxt's stores before the
    * navigation to it: its route, and its entity in full. The page then
    * renders from the store, as the one it replaces did, with nothing to wait
-   * for. A full fetch serves any narrower query the entity makes after.
+   * for. A full fetch serves any narrower query the entity makes after. A
+   * switch made while editing fetches the form's display in that language as
+   * well, so the form builds at once.
+   *
+   * @param {(string|{path: string, edit: boolean})} target - The path, or
+   *   the path and whether the edit form is open.
    */
-  async prefill({ dispatch }, path) {
+  async prefill({ dispatch }, target) {
+    const { path, edit = false } =
+      typeof target === 'string' ? { path: target } : target
     const route = await dispatch('druxtRouter/getRoute', path, { root: true })
     const { type, uuid } = (route || {}).props || {}
     if (!(route || {}).entity || !type || !uuid) return
-    await dispatch(
-      'druxt/getResource',
-      { type, id: uuid, prefix: `/${langcodeOf(path)}` },
-      { root: true }
-    )
+    const langcode = langcodeOf(path)
+    await Promise.all([
+      dispatch(
+        'druxt/getResource',
+        { type, id: uuid, prefix: `/${langcode}` },
+        { root: true }
+      ),
+      edit &&
+        dispatch(
+          'druxtSchema/get',
+          { resourceType: type, mode: 'default', schemaType: 'form', langcode },
+          { root: true }
+        ),
+    ])
   },
 
   /** Marks or unmarks a section, for a tap. */

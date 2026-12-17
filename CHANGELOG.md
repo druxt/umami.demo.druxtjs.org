@@ -13,7 +13,9 @@ The demo is a site without releases, so changes are grouped by date.
   replaces the old one where it stands, with no blank page between them and
   no jump to the top, because its content is fetched before the address
   changes. An editor keeps the edit form open, and a visitor who switches
-  from the menu keeps the menu open.
+  from the menu keeps the menu open. The form in the new language builds
+  under a still picture of the one it replaces, so the form never blinks
+  out and the page stays where the editor was.
 - The language switch shows each language with a flag for where the
   visitor is, found in the browser: the clock's time zone first, so a
   browser in Sydney set to American English still sees Australia's flag

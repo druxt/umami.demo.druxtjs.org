@@ -13,7 +13,7 @@
       :hreflang="code"
       :lang="code"
       :to="path(code)"
-      @click.native="onSwitch(code)"
+      @click.native.capture="onSwitch(code)"
     >
       <img
         v-if="flags[code].svg"
