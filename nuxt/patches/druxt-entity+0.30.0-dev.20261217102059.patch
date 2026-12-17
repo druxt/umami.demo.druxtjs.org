@@ -1,0 +1,16 @@
+diff --git a/node_modules/druxt-entity/dist/components/DruxtField.vue b/node_modules/druxt-entity/dist/components/DruxtField.vue
+index 08a047d..543f02f 100644
+--- a/node_modules/druxt-entity/dist/components/DruxtField.vue
++++ b/node_modules/druxt-entity/dist/components/DruxtField.vue
+@@ -111,7 +111,10 @@ export default {
+         break
+       }
+     }
+-    const parts = ['DruxtField', parent.type, parent.id, this.schema.id].filter((o) => o)
++    // The display too: the same field in a form and a view, or in two view
++    // modes, is fetched apart and keeps its own component.
++    const { mode, schemaType } = (this.schema || {}).config || {}
++    const parts = ['DruxtField', parent.type, parent.id, this.schema.id, mode, schemaType].filter((o) => o)
+     return [...parts, getCounter(parts.join(':'))].join(':')
+   },
+ 

@@ -58,6 +58,12 @@ The demo is a site without releases, so changes are grouped by date.
 - Druxt 0.25.0 from the npm `dev` channel, in place of the older dev
   snapshot, with axios 0.34. The language prefix and block content patches
   are upstream.
+- Druxt 0.26.0 from the npm `dev` channel. Field labels and descriptions are
+  in the page's language, from Drupal's translated field settings, and the
+  language patches for entities and views are upstream. A generate reuses
+  Drupal's responses for as long as their `Cache-Control` allows. A patch
+  keeps a field's fetch key apart for each display, so an edit form opened
+  on a generated page fetches its own widgets.
 - druxt-auth 0.5.0 from npm, with a patch adding its unreleased static-server
   middleware, in place of the vendored copy.
 - Every axios in the site is 0.34, including the copies `@nuxtjs/axios` and

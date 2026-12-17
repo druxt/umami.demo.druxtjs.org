@@ -12,17 +12,22 @@ import axios from 'axios'
 export default function () {
   // The router's routes, rendered by the site's own page: the same
   // component with a head of its own. The routes keep their language meta.
-  // Registered after druxt-router's own extension, so the routes exist.
-  this.extendRoutes((routes) => {
-    for (const route of routes) {
-      if (String(route.name || '').startsWith('druxt-router')) {
-        route.component = path.resolve(
-          this.options.srcDir,
-          'components/app/DruxtPage.vue'
-        )
+  // druxt-router adds its routes once every module has run, since it reads
+  // the language prefixes from Drupal first, so this waits for the same hook.
+  // It comes later than druxt-router's, which druxt-site registers from
+  // buildModules, so the routes exist.
+  this.nuxt.hook('modules:done', () =>
+    this.extendRoutes((routes) => {
+      for (const route of routes) {
+        if (String(route.name || '').startsWith('druxt-router')) {
+          route.component = path.resolve(
+            this.options.srcDir,
+            'components/app/DruxtPage.vue'
+          )
+        }
       }
-    }
-  })
+    })
+  )
 
   this.nuxt.hook('generate:done', async (generator) => {
     const { siteOrigin } = require('../lib/site')

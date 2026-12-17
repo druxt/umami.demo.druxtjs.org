@@ -5493,7 +5493,7 @@ axios-retry@^3.1.9:
     "@babel/runtime" "^7.15.4"
     is-retry-allowed "^2.2.0"
 
-axios@0.34.0, axios@^0.21.1, axios@^0.26.1, axios@^0.34.0:
+axios@0.35.0, axios@^0.21.1, axios@^0.26.1, axios@^0.34.0:
   version "0.34.0"
   resolved "https://registry.yarnpkg.com/axios/-/axios-0.34.0.tgz#8ecc4e5d865e3f36c9dc432ee490a88e8dd009c2"
   integrity sha512-CkOmqy7BaT4VC9+wRUmSM3LVwCkKK3UYc7koEqIHWRpOTJypwdNctaVOgnOjhHP3599Ubq2K8KqYwfC7c8NdPQ==
@@ -5736,6 +5736,24 @@ body-parser@1.20.0, body-parser@^1.19.2:
     raw-body "2.5.1"
     type-is "~1.6.18"
     unpipe "1.0.0"
+
+body-parser@~1.20.5:
+  version "1.20.9"
+  resolved "https://registry.yarnpkg.com/body-parser/-/body-parser-1.20.9.tgz#b64358a113b4d200d7484752cd154b66933e2009"
+  integrity sha512-FISIQxV5u91Y9gvuFq3q/tA/qTqLJn3AhRcEvyozyhJTh5OBFFtv827AdHU7Rbyct4r+Ba1/99oFa1Y3yuFsdw==
+  dependencies:
+    bytes "~3.1.2"
+    content-type "~1.0.5"
+    debug "2.6.9"
+    depd "2.0.0"
+    destroy "~1.2.0"
+    http-errors "~2.0.1"
+    iconv-lite "~0.4.24"
+    on-finished "~2.4.1"
+    qs "~6.16.0"
+    raw-body "~2.5.3"
+    type-is "~1.6.18"
+    unpipe "~1.0.0"
 
 bonjour-service@^1.0.11:
   version "1.0.13"
@@ -5984,9 +6002,9 @@ bytes@3.0.0:
   resolved "https://registry.npmjs.org/bytes/-/bytes-3.0.0.tgz"
   integrity sha512-pMhOfFDPiv9t5jjIXkHosWmkSyQbvsgEVNkz0ERHbuLh2T/7j4Mqqpz523Fe8MVY89KC6Sh/QfS2sM+SjgFDcw==
 
-bytes@3.1.2:
+bytes@3.1.2, bytes@~3.1.2:
   version "3.1.2"
-  resolved "https://registry.npmjs.org/bytes/-/bytes-3.1.2.tgz"
+  resolved "https://registry.yarnpkg.com/bytes/-/bytes-3.1.2.tgz#8b0beeb98605adf1b128fa4386403c009e0221a5"
   integrity sha512-/Nf7TyzTx6S3yRJObOAV7956r8cr2+Oj8AC5dt8wSP3BQAoeX58NoHyCU8P8zGkNXStjTSi6fzO6F0pBdcYbEg==
 
 cacache@^12.0.2:
@@ -6087,7 +6105,7 @@ call-bind@^1.0.8:
     get-intrinsic "^1.3.0"
     set-function-length "^1.2.2"
 
-call-bound@^1.0.4:
+call-bound@^1.0.2, call-bound@^1.0.4:
   version "1.0.4"
   resolved "https://registry.yarnpkg.com/call-bound/-/call-bound-1.0.4.tgz#238de935d2a2a692928c538c7ccfa91067fd062a"
   integrity sha512-+ys997U96po4Kx/ABpBCqhA9EuxJaQWDQg7295H4hBphv3IZg0boBKuwYpt4YXp6MZ5AmZQnU/tyMTlRpaSejg==
@@ -6613,9 +6631,9 @@ constants-browserify@^1.0.0:
   resolved "https://registry.npmjs.org/constants-browserify/-/constants-browserify-1.0.0.tgz"
   integrity sha512-xFxOwqIzR/e1k1gLiWEophSCMqXcwVHIH7akf7b/vxcUeGunlj3hvZaaqxwHsTgn+IndtkQJgSztIDWeumWJDQ==
 
-content-disposition@0.5.4:
+content-disposition@0.5.4, content-disposition@~0.5.4:
   version "0.5.4"
-  resolved "https://registry.npmjs.org/content-disposition/-/content-disposition-0.5.4.tgz"
+  resolved "https://registry.yarnpkg.com/content-disposition/-/content-disposition-0.5.4.tgz#8b82b4efac82512a02bb0b1dcec9d2c5e8eb5bfe"
   integrity sha512-FveZTNuGw04cxlAiWbzi6zTAL/lhehaWbTtgluJh4/E95DqMwTmha3KZN1aAWA8cFIhHzMZUvLevkw5Rqk+tSQ==
   dependencies:
     safe-buffer "5.2.1"
@@ -6624,6 +6642,11 @@ content-type@~1.0.4:
   version "1.0.4"
   resolved "https://registry.npmjs.org/content-type/-/content-type-1.0.4.tgz"
   integrity sha512-hIP3EEPs8tB9AT1L+NUqtwOAps4mk2Zob89MWXMHjHWg9milF/j4osnnQLXBCBFBk/tvIG/tUc9mOUJiPBhPXA==
+
+content-type@~1.0.5:
+  version "1.0.5"
+  resolved "https://registry.yarnpkg.com/content-type/-/content-type-1.0.5.tgz#8b773162656d1d1086784c8f23a54ce6d73d7918"
+  integrity sha512-nTjqfcBFEipKdXCv4YDQWCfmcLZKm81ldF0pAopTvyrFGVbcR6P/VAAd5G7N+0tTr8QqiU0tFadD6FK4NtJwOA==
 
 convert-source-map@^1.4.0, convert-source-map@^1.7.0:
   version "1.8.0"
@@ -6636,6 +6659,11 @@ cookie-signature@1.0.6:
   version "1.0.6"
   resolved "https://registry.npmjs.org/cookie-signature/-/cookie-signature-1.0.6.tgz"
   integrity sha512-QADzlaHc8icV8I7vbaJXJwod9HWYp8uCqf1xa4OfNu1T7JVxQIrUgOWtHdNDtPiywmFbiS12VjotIXLrKM3orQ==
+
+cookie-signature@~1.0.6:
+  version "1.0.7"
+  resolved "https://registry.yarnpkg.com/cookie-signature/-/cookie-signature-1.0.7.tgz#ab5dd7ab757c54e60f37ef6550f481c426d10454"
+  integrity sha512-NXdYc3dLr47pBkpUCHtKSwIOQXLVn8dZEuywboCOJY/osA0wFSLlSawr3KN8qXJEyX66FcONTH8EIlVuK0yyFA==
 
 cookie@0.5.0:
   version "0.5.0"
@@ -6651,6 +6679,11 @@ cookie@^0.4.2:
   version "0.4.2"
   resolved "https://registry.npmjs.org/cookie/-/cookie-0.4.2.tgz"
   integrity sha512-aSWTXFzaKWkvHO1Ny/s+ePFpvKsPnjc551iI41v3ny/ow6tBG5Vd+FuqGNhh1LxOmVzOlGUriIlOaokOvhaStA==
+
+cookie@~0.7.1:
+  version "0.7.2"
+  resolved "https://registry.yarnpkg.com/cookie/-/cookie-0.7.2.tgz#556369c472a2ba910f2979891b526b3436237ed7"
+  integrity sha512-yki5XnKuf750l50uGTllt6kKILY4nQ1eNIQatoXEByZ5dWgnKqbnqmTrBE5B4N7lrMJKQ2ytWMiTO2o0v6Ew/w==
 
 copy-concurrently@^1.0.0:
   version "1.0.5"
@@ -7264,7 +7297,7 @@ delegates@^1.0.0:
   resolved "https://registry.npmjs.org/delegates/-/delegates-1.0.0.tgz"
   integrity sha512-bd2L678uiWATM6m5Z1VzNCErI3jiGzt6HGY8OVICs40JQq/HALfbyNJmp0UDakEY4pMMaN0Ly5om/B1VI/+xfQ==
 
-depd@2.0.0:
+depd@2.0.0, depd@~2.0.0:
   version "2.0.0"
   resolved "https://registry.npmjs.org/depd/-/depd-2.0.0.tgz"
   integrity sha512-g7nH6P6dyDioJogAAGprGpCtVImJhpPk/roCzdb3fIh61/s/nPsfR6onyMwkCAR/OlC3yBC0lESvUoQEAssIrw==
@@ -7292,7 +7325,7 @@ destr@^2.0.0:
   resolved "https://registry.yarnpkg.com/destr/-/destr-2.0.1.tgz#2fc7bddc256fed1183e03f8d148391dde4023cb2"
   integrity sha512-M1Ob1zPSIvlARiJUkKqvAZ3VAqQY6Jcuth/pBKQ2b1dX/Qx0OnJ8Vux6J2H5PTMQeRzWrrbTu70VxBfv/OPDJA==
 
-destroy@1.2.0, destroy@^1.0.4:
+destroy@1.2.0, destroy@^1.0.4, destroy@~1.2.0:
   version "1.2.0"
   resolved "https://registry.npmjs.org/destroy/-/destroy-1.2.0.tgz"
   integrity sha512-2sJGJTaXIIaR1w4iJSNoN0hnMY7Gpc/n8D4qSCJw8QqFWXf7cuAgnEHxBpweaVcPevC2l3KpjYCx3NypQQgaJg==
@@ -7525,61 +7558,62 @@ druxt-auth@0.5.0:
     "@nuxtjs/auth-next" "^5.0.0-1667386184.dfbbb54"
     http-proxy-middleware "^1.0.6"
 
-druxt-blocks@0.18.0-dev.20261011015353:
-  version "0.18.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-blocks/-/druxt-blocks-0.18.0-dev.20261011015353.tgz#2dc655bd863199f33342acced08af9557c823038"
-  integrity sha512-2xu/PnyNc1nfWHFQ5qiV/BURExWKWZQdPMXviV71/FVIL91GpDCGZrkbL8dfxGcLYtMDyKlIr2JTlUHH1M/jJw==
+druxt-blocks@0.19.0-dev.20261217102059:
+  version "0.19.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-blocks/-/druxt-blocks-0.19.0-dev.20261217102059.tgz#795e93733129a08bf8844ce120bd9795d6262b72"
+  integrity sha512-+QEdTucEHYHdqYvYEfTG6p7k+5esRvor/RsvwxXSRgbNg0x8WFKvs/vftcbX8lX7fhTuXmKg98oqWN5UWId8kQ==
   dependencies:
-    axios "0.34.0"
+    axios "0.35.0"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.25.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
 
-druxt-breadcrumb@0.18.0-dev.20261011015353:
-  version "0.18.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-breadcrumb/-/druxt-breadcrumb-0.18.0-dev.20261011015353.tgz#6a7833bd76a5c3aadba7b2778decf24a13b0a742"
-  integrity sha512-LEmFSqxtDXMhzr0UMMVz40VLQlBhkE0v/cP743jrjfEvvshLe9J5AVmE6D9hQ3RypeTfUtyNMbmC60UcTsMX+Q==
+druxt-breadcrumb@0.19.0-dev.20261217102059:
+  version "0.19.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-breadcrumb/-/druxt-breadcrumb-0.19.0-dev.20261217102059.tgz#92f30bf5167491998e6621b18945cf667d9b3be5"
+  integrity sha512-DyhzlZhK/2XwtiiC0My369Aw6VL01Mkmpk6M+5Cs8oFdN2BPpRBj1kIXzI9SHU3kPUQKWEFCs621AHGUywhQXA==
   dependencies:
-    druxt "0.25.0-dev.20261011015353"
-    druxt-blocks "0.18.0-dev.20261011015353"
-    druxt-router "0.32.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
+    druxt-blocks "0.19.0-dev.20261217102059"
+    druxt-router "0.33.0-dev.20261217102059"
 
-druxt-entity@0.29.0-dev.20261011015353:
-  version "0.29.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-entity/-/druxt-entity-0.29.0-dev.20261011015353.tgz#e8cbbe681fa3581f71a9d4148e93e9b476b9e145"
-  integrity sha512-Ux27JxfOGLWJrCdrap12ZAKXxMN1B4gT8Tcbj11kL7hlmTXaqJ6ELwP3T35DYLyLmUGNq6v5/si2bvqsFDxXFg==
+druxt-entity@0.30.0-dev.20261217102059:
+  version "0.30.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-entity/-/druxt-entity-0.30.0-dev.20261217102059.tgz#015cd4fc1c673d42ff61e5239becb213f83dc6c4"
+  integrity sha512-dJ/aQUyzlBibTEBYSnW/56GRQwmB/e55SG8uaCqG2uJRiTA1C3HBcRPl04fGM0DtceUy7uDWZu/E75w2hO2gGg==
   dependencies:
     deepmerge "^4.3.1"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.25.0-dev.20261011015353"
-    druxt-router "0.32.0-dev.20261011015353"
-    druxt-schema "0.12.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
+    druxt-router "0.33.0-dev.20261217102059"
+    druxt-schema "0.13.0-dev.20261217102059"
 
-druxt-menu@0.22.0-dev.20261011015353:
-  version "0.22.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-menu/-/druxt-menu-0.22.0-dev.20261011015353.tgz#24a22cc607c6b8aa4ac7cfa2d19ec5a4691138bd"
-  integrity sha512-qMRMRWP6A7zeV3/xB6bBm4mtfx+2cN8c1nyrvYsERaJn5+U+Qz2bWHdQo+pHDCDHAC+mgY6P5zMM0JNYpr+D6Q==
+druxt-menu@0.23.0-dev.20261217102059:
+  version "0.23.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-menu/-/druxt-menu-0.23.0-dev.20261217102059.tgz#6e1bbbfce7606c0724140498e917e072195d0741"
+  integrity sha512-sU5Je4Z97F6srGDgqX5rvpFxcPcbI2kns7nY+TvT3HQjD18sltLtUtxFI8D1tAHNMEhsRvk0in6kbFVOwHzinw==
   dependencies:
     deepmerge "^4.3.1"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.25.0-dev.20261011015353"
-    druxt-blocks "0.18.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
+    druxt-blocks "0.19.0-dev.20261217102059"
 
-druxt-router@0.32.0-dev.20261011015353:
-  version "0.32.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-router/-/druxt-router-0.32.0-dev.20261011015353.tgz#59908811aa067a4010bfcdf7fa0f299196324794"
-  integrity sha512-Ohb4ZrJj2fp9oaRxxMIpQr9TytrE6QdQivbHFwmHssJobVDdz58owUye4P07l/74ddQHw9djRMqnwtfY4IIjJg==
+druxt-router@0.33.0-dev.20261217102059:
+  version "0.33.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-router/-/druxt-router-0.33.0-dev.20261217102059.tgz#0965a8e2e6f0fd258fad0b7c2485610da82ec3ea"
+  integrity sha512-U0h845yBpBYYmJfVvVVdrlB6vhI0UB6oUzKF/RrjO4ZTnS3x9Vf1DhNr8KA0jSm7t7cyT8c/9ECswlpaSfKgZQ==
   dependencies:
-    druxt "0.25.0-dev.20261011015353"
+    drupal-jsonapi-params "^2.3.2"
+    druxt "0.26.0-dev.20261217102059"
     url-parse "^1.5.10"
 
-druxt-schema@0.12.0-dev.20261011015353:
-  version "0.12.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-schema/-/druxt-schema-0.12.0-dev.20261011015353.tgz#b90fb00fe28de734eb622f794a9155b6df64834d"
-  integrity sha512-iYpw9eIEWgjGXKoCdS/m+Lmu2eO/XcfKuUFysywcl7/XYPNuZF3e/x5PpAXR2G5qzOQfoQQhEyyXGiz52+Z1/A==
+druxt-schema@0.13.0-dev.20261217102059:
+  version "0.13.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-schema/-/druxt-schema-0.13.0-dev.20261217102059.tgz#a38ed65e6385d9d95bc84f2d405a2a9ef3925e1a"
+  integrity sha512-XKwFNfXQk1zHGM9mNFbV4yKNai8KeX3hpZJBT2V/KfBJu//CWkfA+IjljCpE4Cg1ZP8M26gNRzgKVnBG8mvGGQ==
   dependencies:
     consola "^2.15.3"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.25.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
 
 druxt-search@0.1.1:
   version "0.1.1"
@@ -7592,48 +7626,52 @@ druxt-search@0.1.1:
     md5 "^2.2.1"
     vuex "^3.5.1"
 
-druxt-site@0.15.0-dev.20261011015353:
-  version "0.15.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-site/-/druxt-site-0.15.0-dev.20261011015353.tgz#7e4569f41eb843179eed1c3f4f64ef705a423487"
-  integrity sha512-DERowCrLFY4fVRy5Spi2ow8Y8a3ElAhQ0rx/ZE7gzUjhLsUZOUtNp9T1q9M0Te/1wglxJTxt7RNIm6LMB1WTxA==
+druxt-site@0.16.0-dev.20261217102059:
+  version "0.16.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-site/-/druxt-site-0.16.0-dev.20261217102059.tgz#1e02293265afe0820ca9686eb21c3efc9e1de609"
+  integrity sha512-oGk2M79xVG+AGxwjYIu7kX535vq+5nFkfPZuXog2rfbCO/FzQFWGXOfFxC8C8hT0cQ71PoPl1IJ7KwqMHbpbJg==
   dependencies:
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.25.0-dev.20261011015353"
-    druxt-blocks "0.18.0-dev.20261011015353"
-    druxt-breadcrumb "0.18.0-dev.20261011015353"
-    druxt-entity "0.29.0-dev.20261011015353"
-    druxt-menu "0.22.0-dev.20261011015353"
-    druxt-router "0.32.0-dev.20261011015353"
-    druxt-schema "0.12.0-dev.20261011015353"
-    druxt-views "0.23.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
+    druxt-blocks "0.19.0-dev.20261217102059"
+    druxt-breadcrumb "0.19.0-dev.20261217102059"
+    druxt-entity "0.30.0-dev.20261217102059"
+    druxt-menu "0.23.0-dev.20261217102059"
+    druxt-router "0.33.0-dev.20261217102059"
+    druxt-schema "0.13.0-dev.20261217102059"
+    druxt-views "0.24.0-dev.20261217102059"
 
-druxt-views@0.23.0-dev.20261011015353:
-  version "0.23.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt-views/-/druxt-views-0.23.0-dev.20261011015353.tgz#06645f9a17e1933b7ebd37369db0d584236cff89"
-  integrity sha512-TzPvnfY0L0w0aAN2JZffvQZ9n6SAD7vh35dIqxKmJX/ZoTB0nFgWB1nnzc2P/j7VLHVy/MnawtPfkwNxNhUZvg==
+druxt-views@0.24.0-dev.20261217102059:
+  version "0.24.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt-views/-/druxt-views-0.24.0-dev.20261217102059.tgz#3f51f60547a61d4630295a1380a2cb8f2575f915"
+  integrity sha512-0tWJiCk6rgGznbqjUCtVtpVM1U/7fFFrTcJOZpw3Doj0H1VlVy4tnWCWwjwGqweOJQ6WYtdPglGna9uA8xAavw==
   dependencies:
-    axios "0.34.0"
+    axios "0.35.0"
     deepmerge "^4.3.1"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.25.0-dev.20261011015353"
-    druxt-blocks "0.18.0-dev.20261011015353"
-    druxt-entity "0.29.0-dev.20261011015353"
-    druxt-router "0.32.0-dev.20261011015353"
+    druxt "0.26.0-dev.20261217102059"
+    druxt-blocks "0.19.0-dev.20261217102059"
+    druxt-entity "0.30.0-dev.20261217102059"
+    druxt-router "0.33.0-dev.20261217102059"
     md5 "^2.3.0"
 
-druxt@0.25.0-dev.20261011015353, druxt@^0.4.1:
-  version "0.25.0-dev.20261011015353"
-  resolved "https://registry.yarnpkg.com/druxt/-/druxt-0.25.0-dev.20261011015353.tgz#8c6f2bc27fe56825cf4f04360cd77f7960dd4de0"
-  integrity sha512-hfIMMBJ1n6BbX/mdYN/+ZcuDMz6s4+9ZNTZ07MocOcvQ63weYX1C/KRFvt+lTcycS2FnUFYUNLZF5um3Kf+ryQ==
+druxt@0.26.0-dev.20261217102059, druxt@^0.4.1:
+  version "0.26.0-dev.20261217102059"
+  resolved "https://registry.yarnpkg.com/druxt/-/druxt-0.26.0-dev.20261217102059.tgz#65b13b9fd3cba6f6d13cb853f0ce6289efa43f8e"
+  integrity sha512-mNDDtdWhSboGYka1VnzcYW73JnvcJtrRXyWPb1tWft6Ke9PO8LNB7o6RqVkmdNEavUkbcqMS3j7dNsylZUCAjA==
   dependencies:
     "@nuxtjs/axios" "^5.13.6"
     "@nuxtjs/proxy" "^2.1.0"
     "@vue/devtools-api" "^6.6.4"
     chalk "^4.1.2"
+    consola "^2.15.3"
     deepmerge "^4.3.1"
     drupal-jsonapi-params "^2.3.2"
+    express "^4.22.2"
     express-rate-limit "^7.5.1"
+    http-cache-semantics "4.3.0"
     launch-editor "^2.14.1"
+    lru-cache "7.18.3"
     md5 "^2.3.0"
     querystring "^0.2.1"
     scule "^0.3.2"
@@ -7706,6 +7744,11 @@ encodeurl@~1.0.2:
   version "1.0.2"
   resolved "https://registry.npmjs.org/encodeurl/-/encodeurl-1.0.2.tgz"
   integrity sha512-TPJXq8JqFaVYm2CWmPvnP2Iyo4ZSM7/QKcSmuMLDObfpH5fi7RUGmd/rTDf+rut/saiDiQEeVTNgAmJEdAOx0w==
+
+encodeurl@~2.0.0:
+  version "2.0.3"
+  resolved "https://registry.yarnpkg.com/encodeurl/-/encodeurl-2.0.3.tgz#d3895ecc5f498ae0b8840bcf670e1fcaf519f44d"
+  integrity sha512-mIteYONiEfc4xWf2F1WXovh1c8npzS00vNeiUPdwFF+QlVJni+gNvpQltLMQhob8rew/bWWc/bGTuUr0EUGt0w==
 
 end-of-stream@^1.0.0, end-of-stream@^1.1.0:
   version "1.4.4"
@@ -8362,6 +8405,43 @@ express@^4.17.1, express@^4.17.3:
     utils-merge "1.0.1"
     vary "~1.1.2"
 
+express@^4.22.2:
+  version "4.22.3"
+  resolved "https://registry.yarnpkg.com/express/-/express-4.22.3.tgz#e8f898d3c17582b1e311dd2c5cd6d8deff84724b"
+  integrity sha512-Bdcs4+3qlpVlx2NRn6fgX2Ue2/gGRaPeawebgclM0ERSCqDpA+owF1fdPwjJUTAJWMTuAaxjDf+hzb0/4eKvvw==
+  dependencies:
+    accepts "~1.3.8"
+    array-flatten "1.1.1"
+    body-parser "~1.20.5"
+    content-disposition "~0.5.4"
+    content-type "~1.0.4"
+    cookie "~0.7.1"
+    cookie-signature "~1.0.6"
+    debug "2.6.9"
+    depd "2.0.0"
+    encodeurl "~2.0.0"
+    escape-html "~1.0.3"
+    etag "~1.8.1"
+    finalhandler "~1.3.1"
+    fresh "~0.5.2"
+    http-errors "~2.0.0"
+    merge-descriptors "1.0.3"
+    methods "~1.1.2"
+    on-finished "~2.4.1"
+    parseurl "~1.3.3"
+    path-to-regexp "~0.1.13"
+    proxy-addr "~2.0.7"
+    qs "~6.16.0"
+    range-parser "~1.2.1"
+    safe-buffer "5.2.1"
+    send "~0.19.0"
+    serve-static "~1.16.2"
+    setprototypeof "1.2.0"
+    statuses "~2.0.1"
+    type-is "~1.6.18"
+    utils-merge "1.0.1"
+    vary "~1.1.2"
+
 extend-shallow@^2.0.1:
   version "2.0.1"
   resolved "https://registry.npmjs.org/extend-shallow/-/extend-shallow-2.0.1.tgz"
@@ -8595,6 +8675,19 @@ finalhandler@1.2.0:
     statuses "2.0.1"
     unpipe "~1.0.0"
 
+finalhandler@~1.3.1:
+  version "1.3.2"
+  resolved "https://registry.yarnpkg.com/finalhandler/-/finalhandler-1.3.2.tgz#1ebc2228fc7673aac4a472c310cc05b77d852b88"
+  integrity sha512-aA4RyPcd3badbdABGDuTXCMTtOneUCAYH/gxoYRTZlIJdF0YPWuGqiAsIrhNnnqdXGswYk6dGujem4w80UJFhg==
+  dependencies:
+    debug "2.6.9"
+    encodeurl "~2.0.0"
+    escape-html "~1.0.3"
+    on-finished "~2.4.1"
+    parseurl "~1.3.3"
+    statuses "~2.0.2"
+    unpipe "~1.0.0"
+
 find-cache-dir@^2.0.0, find-cache-dir@^2.1.0:
   version "2.1.0"
   resolved "https://registry.npmjs.org/find-cache-dir/-/find-cache-dir-2.1.0.tgz"
@@ -8773,9 +8866,9 @@ fragment-cache@^0.2.1:
   dependencies:
     map-cache "^0.2.2"
 
-fresh@0.5.2, fresh@^0.5.2:
+fresh@0.5.2, fresh@^0.5.2, fresh@~0.5.2:
   version "0.5.2"
-  resolved "https://registry.npmjs.org/fresh/-/fresh-0.5.2.tgz"
+  resolved "https://registry.yarnpkg.com/fresh/-/fresh-0.5.2.tgz#3d8cadd90d976569fa835ab1f8e4b23a105605a7"
   integrity sha512-zJ2mQYM18rEFOudeV4GShTGIQ7RbzA7ozbU9I/XBpm7kqgMywgmylMwXHxZJmkVoYkna9d2pVXVXPdYTP9ej8Q==
 
 from2@^2.1.0:
@@ -8918,7 +9011,7 @@ get-intrinsic@^1.0.2, get-intrinsic@^1.1.0, get-intrinsic@^1.1.1:
     has "^1.0.3"
     has-symbols "^1.0.3"
 
-get-intrinsic@^1.2.4, get-intrinsic@^1.2.6, get-intrinsic@^1.3.0:
+get-intrinsic@^1.2.4, get-intrinsic@^1.2.5, get-intrinsic@^1.2.6, get-intrinsic@^1.3.0:
   version "1.3.0"
   resolved "https://registry.yarnpkg.com/get-intrinsic/-/get-intrinsic-1.3.0.tgz#743f0e3b6964a93a5491ed1bffaae054d7f98d01"
   integrity sha512-9fSjSaos/fRIVIp+xSJlE6lfwhES7LNtKaCBIamHsjr2na1BiABJPo0mOjjz8GJDURarmCPGqaiVg5mfjb98CQ==
@@ -9567,6 +9660,11 @@ htmlparser2@^8.0.0:
     domutils "^3.0.1"
     entities "^4.3.0"
 
+http-cache-semantics@4.3.0:
+  version "4.3.0"
+  resolved "https://registry.yarnpkg.com/http-cache-semantics/-/http-cache-semantics-4.3.0.tgz#09eead3b16c6d85552857cc3fbd888d8353a2aaf"
+  integrity sha512-M5t5LlJpS1UHMjvwRQVdFHvPISGeLAxNcrWuJkeGh0KxsqCHZ1O3NXZU/8x7cD0BDcGW8kapxMKTvwlqrNkHkA==
+
 http-deceiver@^1.2.7:
   version "1.2.7"
   resolved "https://registry.npmjs.org/http-deceiver/-/http-deceiver-1.2.7.tgz"
@@ -9592,6 +9690,17 @@ http-errors@~1.6.2:
     inherits "2.0.3"
     setprototypeof "1.1.0"
     statuses ">= 1.4.0 < 2"
+
+http-errors@~2.0.0, http-errors@~2.0.1:
+  version "2.0.1"
+  resolved "https://registry.yarnpkg.com/http-errors/-/http-errors-2.0.1.tgz#36d2f65bc909c8790018dd36fb4d93da6caae06b"
+  integrity sha512-4FbRdAX+bSdmo4AUFuS0WNiPz8NgFt+r8ThgNWmlrjQjt1Q7ZR9+zTlce2859x4KSXrwIsaeTqDoKQmtP8pLmQ==
+  dependencies:
+    depd "~2.0.0"
+    inherits "~2.0.4"
+    setprototypeof "~1.2.0"
+    statuses "~2.0.2"
+    toidentifier "~1.0.1"
 
 http-parser-js@>=0.5.1:
   version "0.5.8"
@@ -9667,9 +9776,9 @@ human-signals@^2.1.0:
   resolved "https://registry.npmjs.org/human-signals/-/human-signals-2.1.0.tgz"
   integrity sha512-B4FFZ6q/T2jhhksgkbEW3HBvWIfDW85snkQgawt07S7J5QXTk6BkNV+0yAeZrM5QpMAdYlocGoljn0sJ/WQkFw==
 
-iconv-lite@0.4.24, iconv-lite@^0.4.24:
+iconv-lite@0.4.24, iconv-lite@^0.4.24, iconv-lite@~0.4.24:
   version "0.4.24"
-  resolved "https://registry.npmjs.org/iconv-lite/-/iconv-lite-0.4.24.tgz"
+  resolved "https://registry.yarnpkg.com/iconv-lite/-/iconv-lite-0.4.24.tgz#2022b4b25fbddc21d2f524974a474aafe733908b"
   integrity sha512-v3MXnZAcvnywkTUEZomIActle7RXXeedOR31wwl7VlyoXO4Qi9arvSenNQWne1TcRwhCL1HwLI21bEqdpj8/rA==
   dependencies:
     safer-buffer ">= 2.1.2 < 3"
@@ -9771,9 +9880,9 @@ inflight@^1.0.4:
     once "^1.3.0"
     wrappy "1"
 
-inherits@2, inherits@2.0.4, inherits@^2.0.0, inherits@^2.0.1, inherits@^2.0.3, inherits@^2.0.4, inherits@~2.0.1, inherits@~2.0.3:
+inherits@2, inherits@2.0.4, inherits@^2.0.0, inherits@^2.0.1, inherits@^2.0.3, inherits@^2.0.4, inherits@~2.0.1, inherits@~2.0.3, inherits@~2.0.4:
   version "2.0.4"
-  resolved "https://registry.npmjs.org/inherits/-/inherits-2.0.4.tgz"
+  resolved "https://registry.yarnpkg.com/inherits/-/inherits-2.0.4.tgz#0fa2c64f932917c3433a0ded55363aae37416b7c"
   integrity sha512-k/vGaX4/Yla3WzyMCvTQOXYeIHvqOKtnqBduzTHpzpQZzAskKMhZ2K+EnBiSM9zGSoIFeMpXKxa4dYeZIQqewQ==
 
 inherits@2.0.1:
@@ -10876,6 +10985,11 @@ lower-case@^2.0.2:
   dependencies:
     tslib "^2.0.3"
 
+lru-cache@7.18.3:
+  version "7.18.3"
+  resolved "https://registry.yarnpkg.com/lru-cache/-/lru-cache-7.18.3.tgz#f793896e0fd0e954a59dfdd82f0773808df6aa89"
+  integrity sha512-jumlc0BIUrS3qJGgIkWZsyfAM7NCWiBcCDhnd+3NNM5KbBmLTgHVfWBcg6W+rLUsIpzpERPsvwUP7CckAQSOoA==
+
 lru-cache@^4.1.2, lru-cache@^4.1.5:
   version "4.1.5"
   resolved "https://registry.npmjs.org/lru-cache/-/lru-cache-4.1.5.tgz"
@@ -11130,6 +11244,11 @@ merge-descriptors@1.0.1:
   version "1.0.1"
   resolved "https://registry.npmjs.org/merge-descriptors/-/merge-descriptors-1.0.1.tgz"
   integrity sha512-cCi6g3/Zr1iqQi6ySbseM1Xvooa98N0w31jzUYrXPX2xqObmFGHJ0tQ5u74H3mVh7wLouTseZyYIq39g8cNp1w==
+
+merge-descriptors@1.0.3:
+  version "1.0.3"
+  resolved "https://registry.yarnpkg.com/merge-descriptors/-/merge-descriptors-1.0.3.tgz#d80319a65f3c7935351e5cfdac8f9318504dbed5"
+  integrity sha512-gaNvAS7TZ897/rVaZ0nMtAyxNyi/pdbjbAwUpFQpN70GqnVfOiXpeUUMKRBmzXaSQ8DdTX4/0ms62r2K+hE6mQ==
 
 merge-source-map@^1.1.0:
   version "1.1.0"
@@ -11711,6 +11830,11 @@ object-inspect@^1.12.0, object-inspect@^1.9.0:
   resolved "https://registry.npmjs.org/object-inspect/-/object-inspect-1.12.2.tgz"
   integrity sha512-z+cPxW0QGUp0mcqcsgQyLVRDoXFQbXOwBaqyF7VIgI4TWNQsDHrBpUQslRmIfAoYWdYzs6UlKJtB2XJpTaNSpQ==
 
+object-inspect@^1.13.3, object-inspect@^1.13.4:
+  version "1.14.0"
+  resolved "https://registry.yarnpkg.com/object-inspect/-/object-inspect-1.14.0.tgz#8d373f7293f9d0ba656de41bdb7a55992255af46"
+  integrity sha512-IVgHNlp/jwQX271+Xzoq9LZNTWXxZK+cEOrGBOBxXNbn7fapnZ+Ts6TVMgNOuAezwG2wdtnMX97tTPK6VEnuOQ==
+
 object-keys@^1.1.1:
   version "1.1.1"
   resolved "https://registry.npmjs.org/object-keys/-/object-keys-1.1.1.tgz"
@@ -11798,6 +11922,13 @@ on-finished@~2.3.0:
   version "2.3.0"
   resolved "https://registry.yarnpkg.com/on-finished/-/on-finished-2.3.0.tgz#20f1336481b083cd75337992a16971aa2d906947"
   integrity sha512-ikqdkGAAyf/X/gPhXGvfgAytDZtDbr+bkNUJ0N9h5MI/dmdgCs3l6hoHrcUv41sRKew3jIwrp4qQDXiK99Utww==
+  dependencies:
+    ee-first "1.1.1"
+
+on-finished@~2.4.1:
+  version "2.4.2"
+  resolved "https://registry.yarnpkg.com/on-finished/-/on-finished-2.4.2.tgz#6932b04b95bf6a4828201db10af75fe5c9c38b73"
+  integrity sha512-ATWUv387i+nLD49EiDoOft5scf32Vsdz3ktrQJG9bi7jRFmaXTssvyvj1EmeKVVgvesbqUtvQQvaS2TpTukAZQ==
   dependencies:
     ee-first "1.1.1"
 
@@ -12197,6 +12328,11 @@ path-to-regexp@0.1.7:
   version "0.1.7"
   resolved "https://registry.npmjs.org/path-to-regexp/-/path-to-regexp-0.1.7.tgz"
   integrity sha512-5DFkuoqlv1uYQKxy8omFBeJPQcdoE07Kv2sferDCrAq1ohOU+MSDswDIbnx3YAM60qIOnYa53wBhXW0EbMonrQ==
+
+path-to-regexp@~0.1.13:
+  version "0.1.13"
+  resolved "https://registry.yarnpkg.com/path-to-regexp/-/path-to-regexp-0.1.13.tgz#9b22ec16bc3ab88d05a0c7e369869421401ab17d"
+  integrity sha512-A/AGNMFN3c8bOlvV9RreMdrv7jsmF9XIfDeCd87+I8RNg6s78BhJxMu69NEMHBSJFxKidViTEdruRwEk/WIKqA==
 
 path-type@^1.0.0:
   version "1.1.0"
@@ -13555,6 +13691,14 @@ qs@^6.10.0, qs@^6.10.3:
   dependencies:
     side-channel "^1.0.4"
 
+qs@~6.16.0:
+  version "6.16.3"
+  resolved "https://registry.yarnpkg.com/qs/-/qs-6.16.3.tgz#773af04ef767d817443fee07c3830a83c4c1d600"
+  integrity sha512-sW09qAaIaVrB8p5tTWxx32sY5b0gZnF2tMBX/vwlv4iv5lvri8GnpYWKRKunDgrOF0YgjFZOPvUh8/QMmYhoww==
+  dependencies:
+    es-define-property "^1.0.1"
+    side-channel "^1.1.1"
+
 query-string@^4.1.0:
   version "4.3.4"
   resolved "https://registry.yarnpkg.com/query-string/-/query-string-4.3.4.tgz#bbb693b9ca915c232515b228b1a02b609043dbeb"
@@ -13627,6 +13771,16 @@ raw-body@2.5.1:
     http-errors "2.0.0"
     iconv-lite "0.4.24"
     unpipe "1.0.0"
+
+raw-body@~2.5.3:
+  version "2.5.3"
+  resolved "https://registry.yarnpkg.com/raw-body/-/raw-body-2.5.3.tgz#11c6650ee770a7de1b494f197927de0c923822e2"
+  integrity sha512-s4VSOf6yN0rvbRZGxs8Om5CWj6seneMwK3oDb4lWDH0UPhWcxwOWw5+qk24bxq87szX1ydrwylIOp2uG1ojUpA==
+  dependencies:
+    bytes "~3.1.2"
+    http-errors "~2.0.1"
+    iconv-lite "~0.4.24"
+    unpipe "~1.0.0"
 
 raw-loader@^4.0.2:
   version "4.0.2"
@@ -14423,6 +14577,25 @@ send@0.18.0:
     range-parser "~1.2.1"
     statuses "2.0.1"
 
+send@~0.19.0, send@~0.19.1:
+  version "0.19.2"
+  resolved "https://registry.yarnpkg.com/send/-/send-0.19.2.tgz#59bc0da1b4ea7ad42736fd642b1c4294e114ff29"
+  integrity sha512-VMbMxbDeehAxpOtWJXlcUS5E8iXh6QmN+BkRX1GARS3wRaXEEgzCcB10gTQazO42tpNIya8xIyNx8fll1OFPrg==
+  dependencies:
+    debug "2.6.9"
+    depd "2.0.0"
+    destroy "1.2.0"
+    encodeurl "~2.0.0"
+    escape-html "~1.0.3"
+    etag "~1.8.1"
+    fresh "~0.5.2"
+    http-errors "~2.0.1"
+    mime "1.6.0"
+    ms "2.1.3"
+    on-finished "~2.4.1"
+    range-parser "~1.2.1"
+    statuses "~2.0.2"
+
 serialize-javascript@^4.0.0:
   version "4.0.0"
   resolved "https://registry.npmjs.org/serialize-javascript/-/serialize-javascript-4.0.0.tgz"
@@ -14492,6 +14665,16 @@ serve-static@1.15.0, serve-static@^1.14.1, serve-static@^1.15.0:
     parseurl "~1.3.3"
     send "0.18.0"
 
+serve-static@~1.16.2:
+  version "1.16.3"
+  resolved "https://registry.yarnpkg.com/serve-static/-/serve-static-1.16.3.tgz#a97b74d955778583f3862a4f0b841eb4d5d78cf9"
+  integrity sha512-x0RTqQel6g5SY7Lg6ZreMmsOzncHFU7nhnRWkKgWuMTu5NN0DR5oruckMqRvacAN9d5w6ARnRBXl9xhDCgfMeA==
+  dependencies:
+    encodeurl "~2.0.0"
+    escape-html "~1.0.3"
+    parseurl "~1.3.3"
+    send "~0.19.1"
+
 server-destroy@^1.0.1:
   version "1.0.1"
   resolved "https://registry.yarnpkg.com/server-destroy/-/server-destroy-1.0.1.tgz#f13bf928e42b9c3e79383e61cc3998b5d14e6cdd"
@@ -14534,7 +14717,7 @@ setprototypeof@1.1.0:
   resolved "https://registry.npmjs.org/setprototypeof/-/setprototypeof-1.1.0.tgz"
   integrity sha512-BvE/TwpZX4FXExxOxZyRGQQv651MSwmWKZGqvmPcRIjDqWub67kTKuIMx43cZZrS/cBBzwBcNDWoFxt2XEFIpQ==
 
-setprototypeof@1.2.0:
+setprototypeof@1.2.0, setprototypeof@~1.2.0:
   version "1.2.0"
   resolved "https://registry.npmjs.org/setprototypeof/-/setprototypeof-1.2.0.tgz"
   integrity sha512-E5LDX7Wrp85Kil5bhZv46j8jOeboKq5JMmYM3gVGdGH8xFpPWXUMsNrlODCrkoxMEeNi/XZIwuRvY4XNwYMJpw==
@@ -14593,6 +14776,35 @@ shvl@^2.0.3:
   resolved "https://registry.npmjs.org/shvl/-/shvl-2.0.3.tgz"
   integrity sha512-V7C6S9Hlol6SzOJPnQ7qzOVEWUQImt3BNmmzh40wObhla3XOYMe4gGiYzLrJd5TFa+cI2f9LKIRJTTKZSTbWgw==
 
+side-channel-list@^1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/side-channel-list/-/side-channel-list-1.0.1.tgz#c2e0b5a14a540aebee3bbc6c3f8666cc9b509127"
+  integrity sha512-mjn/0bi/oUURjc5Xl7IaWi/OJJJumuoJFQJfDDyO46+hBWsfaVM65TBHq2eoZBhzl9EchxOijpkbRC8SVBQU0w==
+  dependencies:
+    es-errors "^1.3.0"
+    object-inspect "^1.13.4"
+
+side-channel-map@^1.0.1:
+  version "1.0.1"
+  resolved "https://registry.yarnpkg.com/side-channel-map/-/side-channel-map-1.0.1.tgz#d6bb6b37902c6fef5174e5f533fab4c732a26f42"
+  integrity sha512-VCjCNfgMsby3tTdo02nbjtM/ewra6jPHmpThenkTYh8pG9ucZ/1P8So4u4FGBek/BjpOVsDCMoLA/iuBKIFXRA==
+  dependencies:
+    call-bound "^1.0.2"
+    es-errors "^1.3.0"
+    get-intrinsic "^1.2.5"
+    object-inspect "^1.13.3"
+
+side-channel-weakmap@^1.0.2:
+  version "1.0.2"
+  resolved "https://registry.yarnpkg.com/side-channel-weakmap/-/side-channel-weakmap-1.0.2.tgz#11dda19d5368e40ce9ec2bdc1fb0ecbc0790ecea"
+  integrity sha512-WPS/HvHQTYnHisLo9McqBHOJk2FkHO/tlpvldyrnem4aeQp4hai3gythswg6p01oSoTl58rcpiFAjF2br2Ak2A==
+  dependencies:
+    call-bound "^1.0.2"
+    es-errors "^1.3.0"
+    get-intrinsic "^1.2.5"
+    object-inspect "^1.13.3"
+    side-channel-map "^1.0.1"
+
 side-channel@^1.0.4:
   version "1.0.4"
   resolved "https://registry.npmjs.org/side-channel/-/side-channel-1.0.4.tgz"
@@ -14601,6 +14813,17 @@ side-channel@^1.0.4:
     call-bind "^1.0.0"
     get-intrinsic "^1.0.2"
     object-inspect "^1.9.0"
+
+side-channel@^1.1.1:
+  version "1.1.1"
+  resolved "https://registry.yarnpkg.com/side-channel/-/side-channel-1.1.1.tgz#ea02c62e05dc4bea67d4442f0fb71ee192f8e0ab"
+  integrity sha512-6x6dK6zJdpTzF4sQeNYxwtvBzf6Eg4GtlesS94HOvTudUeyK2WXAaIfmDgsyslYrRBeFIlsi54AYsFGUuhmvrQ==
+  dependencies:
+    es-errors "^1.3.0"
+    object-inspect "^1.13.4"
+    side-channel-list "^1.0.1"
+    side-channel-map "^1.0.1"
+    side-channel-weakmap "^1.0.2"
 
 signal-exit@^3.0.0, signal-exit@^3.0.2, signal-exit@^3.0.3, signal-exit@^3.0.7:
   version "3.0.7"
@@ -14884,6 +15107,11 @@ statuses@2.0.1:
   version "1.5.0"
   resolved "https://registry.npmjs.org/statuses/-/statuses-1.5.0.tgz"
   integrity sha512-OpZ3zP+jT1PI7I8nemJX4AKmAX070ZkYPVWV/AaKTJl+tXCTGyVdC1a4SL8RUQYEwk/f34ZX8UTykN68FwrqAA==
+
+statuses@~2.0.1, statuses@~2.0.2:
+  version "2.0.2"
+  resolved "https://registry.yarnpkg.com/statuses/-/statuses-2.0.2.tgz#8f75eecef765b5e1cfcdc080da59409ed424e382"
+  integrity sha512-DvEy55V3DB7uknRo+4iOGT5fP1slR8wQohVdknigZPMpMstaKJQWhwiYBACJE3Ul2pTnATihhBYnRhZQHGBiRw==
 
 std-env@^3.0.1, std-env@^3.3.1, std-env@^3.3.3:
   version "3.4.3"
@@ -15538,9 +15766,9 @@ to-regex@^3.0.1, to-regex@^3.0.2:
     regex-not "^1.0.2"
     safe-regex "^1.1.0"
 
-toidentifier@1.0.1:
+toidentifier@1.0.1, toidentifier@~1.0.1:
   version "1.0.1"
-  resolved "https://registry.npmjs.org/toidentifier/-/toidentifier-1.0.1.tgz"
+  resolved "https://registry.yarnpkg.com/toidentifier/-/toidentifier-1.0.1.tgz#3be34321a88a820ed1bd80dfaa33e479fbb8dd35"
   integrity sha512-o5sSPKEkg/DIQNmH43V0/uerLrpzVedkUh8tGNvaeXpfpuwjKenlSox/2O/BTlZUtEe+JG7s5YhEz608PlAHRA==
 
 token-stream@1.0.0:
