@@ -102,6 +102,9 @@ The demo is a site without releases, so changes are grouped by date.
   error shows under one of them.
 - The recipe category's choices show in the edit form, in either language.
   They were missing, so the form showed the label with nothing under it.
+- Changing language with the edit form open no longer leaves a draft of
+  one language's text under the other. The form opens fresh in the new
+  language, and the page's copy of the entity stays in its own language.
 - A navigation while the language switch is still finding the page's
   translations leaves links to the page that is showing, not the one before.
 - Save counts only the fields an editor changed. A formatted text's

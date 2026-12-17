@@ -231,6 +231,18 @@ test.describe('switching while editing', () => {
     await expect(page.locator('.edit-form')).toBeVisible()
     await expect(page.locator('#title')).toHaveValue(/Crema catalana/)
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+
+    // Back again: the form shows each translation as Drupal holds it, and
+    // neither language gains a draft of the other's text.
+    await page.locator('.masthead__lang a[hreflang="en"]').click()
+    await page.waitForURL(/\/en\/recipes\/crema-catalana#edit$/)
+    await expect(page.locator('.edit-form')).toBeVisible()
+    await page.waitForTimeout(1500)
+    const drafts = await page.evaluate(() =>
+      Object.keys(window.$nuxt.$store.state.drafts.drafts || {}),
+    )
+    expect(drafts).toEqual([])
+    await expect(page.locator('.draft-banner')).toHaveCount(0)
     await context.close()
   })
 })

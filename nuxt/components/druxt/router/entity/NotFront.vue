@@ -53,8 +53,12 @@
       <component :is="component" v-bind="route.props" class="page-tabs__pane" />
     </DiffHost>
 
+    <!-- One form per translation: a language switch opens a new form, as
+         the Edit tab does, rather than handing this one the other
+         translation, which it would take for an edit. -->
     <DruxtEntityForm
       v-if="editable && mode === 'edit'"
+      :key="`form-${lang}`"
       v-bind="route.props"
       class="page-tabs__pane"
     />
