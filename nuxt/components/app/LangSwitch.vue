@@ -13,7 +13,7 @@
       :hreflang="code"
       :lang="code"
       :to="path(code)"
-      @click.native="$emit('switch', code)"
+      @click.native="onSwitch(code)"
     >
       <img
         v-if="flags[code].svg"
@@ -38,7 +38,7 @@
 
 <script>
 import { DEFAULT_REGION, flagFor } from '~/utils/flag.mjs'
-import { LANGCODES, langSwitchMixin } from '~/utils/lang'
+import { LANGCODES, langSwitchMixin, languageSwitch } from '~/utils/lang'
 
 /** Each language by its own name, which is how a visitor looks for it. */
 const NAMES = { en: 'English', es: 'Español' }
@@ -91,6 +91,14 @@ export default {
         flagFor(code, languages, { windows: /^win/i.test(platform) }),
       ])
     )
+  },
+
+  methods: {
+    /** The same page in another language: see plugins/lang-switch.client.js. */
+    onSwitch(code) {
+      if (code !== this.current) languageSwitch.set(this.path(code))
+      this.$emit('switch', code)
+    },
   },
 }
 </script>

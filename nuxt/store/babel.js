@@ -108,6 +108,23 @@ export const actions = {
     if (on) await dispatch('prepare')
   },
 
+  /**
+   * Puts another language's version of a page in Druxt's stores before the
+   * navigation to it: its route, and its entity in full. The page then
+   * renders from the store, as the one it replaces did, with nothing to wait
+   * for. A full fetch serves any narrower query the entity makes after.
+   */
+  async prefill({ dispatch }, path) {
+    const route = await dispatch('druxtRouter/getRoute', path, { root: true })
+    const { type, uuid } = (route || {}).props || {}
+    if (!(route || {}).entity || !type || !uuid) return
+    await dispatch(
+      'druxt/getResource',
+      { type, id: uuid, prefix: `/${langcodeOf(path)}` },
+      { root: true }
+    )
+  },
+
   /** Marks or unmarks a section, for a tap. */
   flip({ commit, state }, id) {
     commit(state.marked[id] ? 'unmark' : 'mark', id)

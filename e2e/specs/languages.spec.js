@@ -138,3 +138,52 @@ test.describe('language switch', () => {
     })
   }
 })
+
+// Changing language keeps the reader where they were: the page never shows
+// empty on the way, and the scroll position stays.
+test.describe('switching in place', () => {
+  test('a recipe changes language without blanking or jumping', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 1280, height: 800 },
+    })
+    const page = await context.newPage()
+    await visit(page, '/en/recipes/crema-catalana')
+    await page.evaluate(() =>
+      window.scrollTo(0, document.documentElement.scrollHeight / 3),
+    )
+    await page.waitForTimeout(300)
+    const before = await page.evaluate(() => window.scrollY)
+    expect(before).toBeGreaterThan(200)
+
+    // Every frame from the click until the Spanish page is in: is the
+    // recipe's title on screen?
+    await page.evaluate(() => {
+      window.__frames = []
+      const probe = () => {
+        const h1 = document.querySelector('h1')
+        window.__frames.push(!!(h1 && h1.innerText.trim()))
+        if (window.__frames.length < 240) requestAnimationFrame(probe)
+      }
+      requestAnimationFrame(probe)
+    })
+    // A click where the link is on screen: locator.click() would first
+    // scroll the sticky masthead's link into view, which moves the page.
+    const box = await page
+      .locator('.masthead__lang a[hreflang="es"]')
+      .boundingBox()
+    await page.mouse.click(box.x + box.width / 2, box.y + box.height / 2)
+    await page.waitForURL(/\/es\/recipes\/crema-catalana$/)
+    await expect(page.locator('h1').first()).toContainText('Crema catalana')
+    await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    await page.waitForTimeout(500)
+
+    const frames = await page.evaluate(() => window.__frames)
+    expect(frames.length).toBeGreaterThan(10)
+    expect(frames.filter((shown) => !shown)).toHaveLength(0)
+    const after = await page.evaluate(() => window.scrollY)
+    expect(Math.abs(after - before)).toBeLessThan(80)
+    await context.close()
+  })
+})

@@ -9,6 +9,10 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Added
 
+- Changing language keeps the reader's place. The page in the new language
+  replaces the old one where it stands, with no blank page between them and
+  no jump to the top, because its content is fetched before the address
+  changes.
 - The language switch shows each language with a flag, chosen from the
   visitor's own browser languages. A browser set to Australian English sees
   Australia's flag beside English, and one that doesn't name a country sees

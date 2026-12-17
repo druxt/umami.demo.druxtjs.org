@@ -50,6 +50,23 @@ export async function translatedPaths({ $druxt, $route, $store }) {
 }
 
 /**
+ * The navigation a language switch started, so the router can treat it as
+ * the same page in another language: fill the store first, keep the
+ * scroll position. `take()` answers once, for the navigation it names.
+ */
+export const languageSwitch = {
+  path: null,
+  set(path) {
+    this.path = path
+  },
+  take(path) {
+    const hit = this.path === path
+    this.path = null
+    return hit
+  },
+}
+
+/**
  * A language switch: `current`, and `path(code)` for each language's
  * version of the page, fetched on the server so the generated page carries
  * the right links. Set `fetchKey` on the component, so hydration finds them.
