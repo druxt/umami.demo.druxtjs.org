@@ -1,6 +1,6 @@
 const { test, expect } = require('@playwright/test')
 // cspell:ignore Artículos Elaboración Esta Ingredientes
-const { visit } = require('./helpers')
+const { openEdit, visit } = require('./helpers')
 
 // The Babelfish shows any part of a page in the other language: under the
 // pointer on a screen with one, or tapped on a touch screen.
@@ -70,6 +70,24 @@ test.describe('the Babelfish, with a pointer', () => {
     await expect(main).toContainText('Recetas')
   })
 
+  test('the footer still shows in Spanish on the next page', async ({
+    page,
+  }) => {
+    await visit(page, RECIPE)
+    await fishOn(page)
+    // A link followed in the page, so the footer stays as it is.
+    await page.locator('.site-footer__link', { hasText: 'Articles' }).click()
+    await page.waitForURL(/\/en\/articles$/)
+    await expect(page.locator('html')).toHaveAttribute(
+      'data-babel-status',
+      /ready|partial/,
+    )
+    const registered = await page.evaluate(() =>
+      Object.keys(window.$nuxt.$store.state.babel.registry),
+    )
+    expect(registered.some((k) => k.startsWith('block_content--'))).toBe(true)
+  })
+
   test('Escape turns it off', async ({ page }) => {
     await visit(page, RECIPE)
     await fishOn(page)
@@ -88,6 +106,17 @@ test.describe('the Babelfish, with a pointer', () => {
 
 test.describe('the Babelfish, by touch', () => {
   test.skip(({ isMobile }) => !isMobile, 'a touch screen taps')
+
+  test('the edit form still takes taps with the fish on', async ({ page }) => {
+    await openEdit(page, RECIPE)
+    await fishOn(page)
+    // The settings, closed on a phone, hold the form's checkboxes.
+    await page.locator('.edit-form__settings summary').tap()
+    const box = page.locator('.edit-form input[type="checkbox"]').first()
+    const before = await box.isChecked()
+    await page.locator(`label[for="${await box.getAttribute('id')}"]`).tap()
+    await expect(box).toBeChecked({ checked: !before })
+  })
 
   test('a tap shows a section in Spanish, and a second tap brings it back', async ({
     page,

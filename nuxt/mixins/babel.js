@@ -41,6 +41,11 @@ export const babelEntity = {
     this.$store.commit('babel/register', { type, id, mode: this.mode })
   },
 
+  beforeDestroy() {
+    const { type, id } = this.entity || {}
+    this.$store.commit('babel/unregister', { type, id })
+  },
+
   methods: {
     babelId(field) {
       const { type, id } = this.entity || {}
@@ -109,10 +114,13 @@ export const babelField = {
     babelId: ({ babelOwner, schema }) =>
       babelOwner && schema ? sectionId(babelOwner.type, babelOwner.id, schema.id) : null,
 
+    /** Only a field on show is a section: a form's field is for editing. */
+    babelIsView: ({ schema }) =>
+      ((schema || {}).config || {}).schemaType === 'view',
+
     babelActive() {
       return (
-        ((this.schema || {}).config || {}).schemaType === 'view' &&
-        this.$store.getters['babel/active'](this.babelId)
+        this.babelIsView && this.$store.getters['babel/active'](this.babelId)
       )
     },
 
@@ -136,6 +144,7 @@ export const babelField = {
     },
 
     babelAttrs() {
+      if (!this.babelIsView) return {}
       return sectionAttrs(this, this.babelId, this.babelActive, this.babelMissing)
     },
 
@@ -155,12 +164,24 @@ export const babelField = {
   },
 
   mounted() {
-    if (this.babelOwner) this.$store.commit('babel/register', this.babelOwner)
+    if (!this.babelIsView) return
+    // What this section shows, kept to let go of it again.
+    this.babelRegistered = []
+    if (this.babelOwner) this.babelRegistered.push(this.babelOwner)
     // A referenced entity, such as a tag, has its own name to translate.
     if (this.relationship) {
       for (const { type, uuid } of this.items) {
-        this.$store.commit('babel/register', { type, id: uuid })
+        this.babelRegistered.push({ type, id: uuid })
       }
+    }
+    for (const entity of this.babelRegistered) {
+      this.$store.commit('babel/register', entity)
+    }
+  },
+
+  beforeDestroy() {
+    for (const entity of this.babelRegistered || []) {
+      this.$store.commit('babel/unregister', entity)
     }
   },
 }

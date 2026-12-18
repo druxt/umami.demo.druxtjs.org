@@ -5,7 +5,7 @@ import {
   sectionId,
   isTranslation,
   labelsFrom,
-  runUnlessStale,
+  freshFor,
 } from './babel.mjs'
 
 test('the other language is the one not showing', () => {
@@ -41,19 +41,13 @@ test('labels come from a schema in the other language', () => {
   assert.deepEqual(labelsFrom(null), {})
 })
 
-test('a result for a page that has gone is thrown away', async () => {
-  let path = '/en/a'
-  const stale = await runUnlessStale(
-    () => path,
-    () => {
-      path = '/en/b'
-      return Promise.resolve(1)
-    }
-  )
-  assert.deepEqual(stale, { stale: true })
-  const fresh = await runUnlessStale(
-    () => path,
-    () => Promise.resolve(2)
-  )
-  assert.deepEqual(fresh, { stale: false, value: 2 })
+test('each answer checks the page is still the one it was asked for', () => {
+  // Every new page is a new generation, even one at a path seen before.
+  let page = 1
+  const fresh = freshFor(() => page)
+  assert.equal(fresh(), true)
+  page = 2
+  assert.equal(fresh(), false)
+  page = 3
+  assert.equal(fresh(), false)
 })

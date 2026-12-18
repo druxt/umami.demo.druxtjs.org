@@ -215,6 +215,32 @@ test.describe('switching from the menu', () => {
 })
 
 test.describe('switching while editing', () => {
+  test('two quick switches leave nothing behind', async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, 'the masthead languages show from md up')
+    await page.setViewportSize({ width: 1280, height: 800 })
+    await openEdit(page, '/en/recipes/crema-catalana')
+    const click = (code) =>
+      page.evaluate(
+        (c) =>
+          document
+            .querySelector(`.masthead__lang a[hreflang="${c}"]`)
+            .click(),
+        code,
+      )
+    // Spanish, and straight back while the Spanish form is still building.
+    await click('es')
+    await page.waitForURL(/\/es\/recipes\/crema-catalana#edit$/)
+    await click('en')
+    await page.waitForURL(/\/en\/recipes\/crema-catalana#edit$/)
+    await page.waitForTimeout(3000)
+    await expect(page.locator('.edit-form-still')).toHaveCount(0)
+    expect(await page.evaluate(() => document.body.style.minHeight)).toBe('')
+    await expect(page.locator('.edit-form')).toBeVisible()
+  })
+
   test('the form never leaves the screen, and the page stays put', async ({
     page,
     isMobile,

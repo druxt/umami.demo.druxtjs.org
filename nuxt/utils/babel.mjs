@@ -29,11 +29,11 @@ export const labelsFrom = (schema) =>
   )
 
 /**
- * Runs a task for the page showing, and reports it stale when the page has
- * changed by the time it finishes.
+ * A check that the page an answer was asked for is still showing, for each
+ * answer as it arrives. `getPage` names the page: a number each new page
+ * moves on, so a visit back to a path is still a new page.
  */
-export const runUnlessStale = async (getPath, task) => {
-  const path = getPath()
-  const value = await task()
-  return getPath() === path ? { stale: false, value } : { stale: true }
+export const freshFor = (getPage) => {
+  const page = getPage()
+  return () => getPage() === page
 }

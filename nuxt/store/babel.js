@@ -1,9 +1,9 @@
 import { del, set } from 'vue'
 import {
+  freshFor,
   isTranslation,
   labelsFrom,
   otherLang,
-  runUnlessStale,
 } from '~/utils/babel.mjs'
 import { langcodeOf } from '~/utils/lang'
 
@@ -27,9 +27,14 @@ export const state = () => ({
   other: 'es',
   status: 'idle',
   path: null,
+  // Moves on with every page, so an answer for a page that has gone, even
+  // one at the same path, is never kept.
+  page: 0,
   // The section under the pointer, on a screen with one.
   hover: null,
-  // Every entity a field has rendered for, so prepare() knows what to fetch.
+  // Every entity a mounted section shows, by how many sections show it, so
+  // prepare() knows what to fetch. A section outside the page, such as a
+  // footer block, stays registered from one page to the next.
   registry: {},
   entities: {},
   labels: {},
@@ -77,7 +82,21 @@ export const mutations = {
   register(state, { type, id, mode = 'default' }) {
     if (!type || !id) return
     const key = keyOf(type, id)
-    if (!state.registry[key]) set(state.registry, key, { type, id, mode })
+    const held = state.registry[key]
+    set(state.registry, key, {
+      type,
+      id,
+      mode: held && held.mode !== 'default' ? held.mode : mode,
+      count: ((held || {}).count || 0) + 1,
+    })
+  },
+
+  unregister(state, { type, id }) {
+    const key = keyOf(type, id)
+    const held = state.registry[key]
+    if (!held) return
+    if (held.count > 1) set(state.registry, key, { ...held, count: held.count - 1 })
+    else del(state.registry, key)
   },
 
   addEntity(state, { type, id, resource, missing }) {
@@ -102,11 +121,14 @@ export const mutations = {
     del(state.marked, id)
   },
 
-  /** A new page: nothing fetched or marked yet. The fish stays as it was. */
+  /**
+   * A new page: nothing fetched or marked yet. The fish stays as it was, and
+   * so do the sections still mounted, which unregister themselves as they go.
+   */
   reset(state) {
     state.status = 'idle'
     state.path = null
-    state.registry = {}
+    state.page += 1
     state.entities = {}
     state.labels = {}
     state.menus = {}
@@ -155,7 +177,7 @@ export const actions = {
     ])
   },
 
-  /** Marks or unmarks a section, for a tap. */
+  /** A tap marks a section, or clears its mark. */
   flip({ commit, state }, id) {
     commit(state.marked[id] ? 'unmark' : 'mark', id)
   },
@@ -170,15 +192,23 @@ export const actions = {
     const other = otherLang(langcodeOf(route.path))
     if (state.path !== route.path) commit('reset')
     commit('setStatus', { status: 'loading', path: route.path, other })
+    // Each answer lands only on the page it was asked for.
+    const fresh = freshFor(() => state.page)
 
+    // The routed entity, whether or not a section has registered it yet.
+    const wanted = { ...state.registry }
     const { props = {} } = (rootState.druxtRouter || {}).route || {}
-    if (props.type && props.uuid) {
-      commit('register', { type: props.type, id: props.uuid, mode: 'full' })
+    if (props.type && props.uuid && !wanted[keyOf(props.type, props.uuid)]) {
+      wanted[keyOf(props.type, props.uuid)] = {
+        type: props.type,
+        id: props.uuid,
+        mode: 'full',
+      }
     }
 
     const prefix = `/${other}`
     const tasks = []
-    for (const { type, id, mode } of Object.values(state.registry)) {
+    for (const { type, id, mode } of Object.values(wanted)) {
       const key = keyOf(type, id)
       if (!state.entities[key] && !state.missing[key]) {
         tasks.push(
@@ -189,6 +219,7 @@ export const actions = {
           ).then((resource) => {
             const data = (resource || {}).data
             if (!data) throw new Error(`No ${type} ${id} in ${other}`)
+            if (!fresh()) return
             commit('addEntity', {
               type,
               id,
@@ -211,8 +242,10 @@ export const actions = {
               langcode: other,
             },
             { root: true }
-          ).then((schema) =>
-            commit('addLabels', { key: labelKey, labels: labelsFrom(schema) })
+          ).then(
+            (schema) =>
+              fresh() &&
+              commit('addLabels', { key: labelKey, labels: labelsFrom(schema) })
           )
         )
       }
@@ -221,19 +254,16 @@ export const actions = {
       if (state.menus[name]) continue
       tasks.push(
         dispatch('druxtMenu/get', { name, prefix }, { root: true }).then(
-          (items) => commit('addMenu', { name, items: items || [] })
+          (items) => fresh() && commit('addMenu', { name, items: items || [] })
         )
       )
     }
 
-    const result = await runUnlessStale(
-      () => this.$router.currentRoute.path,
-      () => Promise.allSettled(tasks)
-    )
+    const results = await Promise.allSettled(tasks)
     // The page changed while this ran: the new page's own prepare() holds
     // the store now, started by the route change.
-    if (result.stale) return
-    const failed = result.value.filter((r) => r.status === 'rejected')
+    if (!fresh()) return
+    const failed = results.filter((r) => r.status === 'rejected')
     commit('setStatus', { status: failed.length ? 'partial' : 'ready' })
   },
 }

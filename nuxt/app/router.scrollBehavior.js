@@ -1,4 +1,4 @@
-// Nuxt 2.15's own scroll behaviour, with one change: a language switch
+// Nuxt 2.15's own scrolling between pages, with one change: a language switch
 // keeps the reader where they were, as the same page in another language.
 // Nuxt copies this file into its build in place of its own, beside the
 // `./utils` it imports.

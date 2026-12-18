@@ -90,24 +90,33 @@ const stillOf = (form) => {
  * fetches as it always has.
  */
 export default ({ app, store }) => {
-  let release = null
+  // The switch in progress: what it holds, and how to let go. One at a
+  // time: a second switch lets go of the first before it takes its own.
+  let hold = null
+  const body = document.body
+
+  const letGo = (which = hold) => {
+    if (!which || which !== hold) return
+    if (which.still) which.still.remove()
+    body.style.minHeight = which.minHeight
+    body.style.overflowAnchor = ''
+    hold = null
+  }
 
   app.router.beforeEach(async (to, from, next) => {
     if (languageSwitch.path === to.path) {
-      const body = document.body
-      const held = body.style.minHeight
+      letGo()
+      const mine = {
+        path: to.path,
+        minHeight: body.style.minHeight,
+        still: null,
+      }
+      hold = mine
       body.style.minHeight = `${document.documentElement.scrollHeight}px`
       // The browser's scroll anchoring would follow whatever is left while
       // the page is swapped, such as the footer, and move the page by the
       // new content's height when it comes in.
       body.style.overflowAnchor = 'none'
-      let still = null
-      release = () => {
-        if (still) still.remove()
-        body.style.minHeight = held
-        body.style.overflowAnchor = ''
-        release = null
-      }
       try {
         await store.dispatch('babel/prefill', {
           path: to.path,
@@ -116,23 +125,26 @@ export default ({ app, store }) => {
       } catch (e) {
         // The page fetches its own content, as after any navigation.
       }
+      // Another switch may have started while this one fetched.
+      if (hold !== mine) return next(false)
       const form = to.hash === '#edit' && document.querySelector(FORM)
-      if (form && release) still = stillOf(form)
+      if (form) mine.still = stillOf(form)
     }
     next()
   })
 
   app.router.afterEach(async (to) => {
-    if (!release) return
+    const mine = hold
+    if (!mine || mine.path !== to.path) return
     await app.router.app.$nextTick()
     await frame()
     await frame()
     // Hold on until the new edit form is built, for a second and a half at
     // most.
     if (to.hash === '#edit') await formBuilt(1500)
-    if (release) release()
+    letGo(mine)
   })
 
   // A navigation that doesn't complete lets go too.
-  app.router.onError(() => release && release())
+  app.router.onError(() => letGo())
 }
