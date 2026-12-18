@@ -78,6 +78,13 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Fixed
 
+- The Spanish edit form is Spanish throughout. Its add buttons, tag field
+  and tag names, the difficulty's choices and the moderation state read in
+  Spanish, where they read in English before. The difficulty's choices
+  come from Drupal's translation of the field, and "Difícil" is spelt
+  right in it.
+- The recipe category's choices show in the edit form, in either language.
+  They were missing, so the form showed the label with nothing under it.
 - A navigation while the language switch is still finding the page's
   translations leaves links to the page that is showing, not the one before.
 - Save counts only the fields an editor changed. A formatted text's

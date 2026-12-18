@@ -1,4 +1,5 @@
 const { test, expect } = require('@playwright/test')
+// cspell:ignore Añadir Tiempo preparación Archivado Borrador Difícil Fácil Huevo Medio Postres Publicado Vegetariano etiqueta ingrediente
 const { ARTICLE, RECIPE, watchErrors, openEdit, signIn } = require('./helpers')
 
 // The edit form, as a visitor sees it: every widget renders from Drupal's
@@ -87,5 +88,30 @@ test.describe('edit form', () => {
     await openEdit(page, RECIPE)
     await expect(page.locator('.edit-actions__signin')).toBeVisible()
     await expect(page.locator('.edit-actions__save')).toHaveCount(0)
+  })
+
+  test('the Spanish recipe form is Spanish throughout', async ({ page }) => {
+    await openEdit(page, `/es${RECIPE.replace(/^\/en/, '')}`)
+    const form = page.locator('.edit-form')
+
+    // Drupal's own labels, and the widgets' words around them.
+    await expect(form).toContainText('Tiempo de preparación')
+    await expect(form).toContainText('+ Añadir ingrediente')
+    await expect(form).not.toContainText('Añadir an ')
+    await expect(form.locator('input[placeholder="Añadir etiqueta"]')).toHaveCount(1)
+
+    // The terms and the allowed values, as Drupal translates them.
+    await expect(form).toContainText('Huevo')
+    await expect(form).not.toContainText(/\bEgg\b/)
+    const difficulty = form.locator('select:has(option[value="medium"])')
+    await expect(difficulty.locator('option')).toContainText(['Fácil', 'Medio', 'Difícil'])
+
+    // The recipe's category, chosen among every category, in Spanish.
+    await expect(form.locator('.edit-segments__option')).toHaveCount(5)
+    await expect(form.locator('.edit-segments__option.is-on')).toHaveText('Postres')
+
+    // The workflow state in Spanish.
+    await expect(form).toContainText('Publicado')
+    await expect(form).not.toContainText(/\bPublished\b/)
   })
 })

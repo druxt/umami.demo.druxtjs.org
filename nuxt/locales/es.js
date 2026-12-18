@@ -271,6 +271,15 @@ export default {
     tagsHint:
       'Escribe para buscar en el vocabulario; Intro añade la primera coincidencia o crea la etiqueta.',
     createTag: 'Crear «{name}»',
+    addTag: 'Añadir {thing}',
+    removeThing: 'Quitar {name}',
+    createFailed:
+      'No se pudo crear «{name}». Inicia sesión con una cuenta que pueda añadir {things}.',
+    states: {
+      draft: 'Borrador',
+      published: 'Publicado',
+      archived: 'Archivado',
+    },
     stepsHint: 'Cada paso se convierte en un paso numerado en la página.',
     needsAttention:
       '{n} campo necesita atención. | {n} campos necesitan atención.',
