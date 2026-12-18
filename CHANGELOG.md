@@ -83,6 +83,9 @@ The demo is a site without releases, so changes are grouped by date.
   Spanish, where they read in English before. The difficulty's choices
   come from Drupal's translation of the field, and "Difícil" is spelt
   right in it.
+- The recipe's times, servings and difficulty stay on one line in the edit
+  form when a label wraps, as "Tiempo de preparación" does in Spanish, or an
+  error shows under one of them.
 - The recipe category's choices show in the edit form, in either language.
   They were missing, so the form showed the label with nothing under it.
 - A navigation while the language switch is still finding the page's

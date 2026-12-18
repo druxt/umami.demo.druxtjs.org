@@ -106,6 +106,14 @@ test.describe('edit form', () => {
     const difficulty = form.locator('select:has(option[value="medium"])')
     await expect(difficulty.locator('option')).toContainText(['Fácil', 'Medio', 'Difícil'])
 
+    // "Tiempo de preparación" wraps, and the four controls still line up.
+    await page.setViewportSize({ width: 1280, height: 900 })
+    const bottoms = await form
+      .locator('.edit-form__numbers .edit-field > :nth-child(2)')
+      .evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().bottom)))
+    expect(bottoms).toHaveLength(4)
+    expect(Math.max(...bottoms) - Math.min(...bottoms)).toBeLessThanOrEqual(2)
+
     // The recipe's category, chosen among every category, in Spanish.
     await expect(form.locator('.edit-segments__option')).toHaveCount(5)
     await expect(form.locator('.edit-segments__option.is-on')).toHaveText('Postres')

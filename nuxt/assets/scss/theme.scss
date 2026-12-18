@@ -3891,6 +3891,22 @@ html.druxt-inspector {
       gap: 14px;
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
+
+    // Label, control and description share rows across the fields, so a
+    // label that wraps onto two lines, as the longer Spanish labels do, or an
+    // error under one field leaves the four controls on one line.
+    > * {
+      display: grid;
+      grid-row: span 3;
+      grid-template-rows: subgrid;
+      row-gap: 6px;
+    }
+    .edit-field {
+      display: contents;
+    }
+    .edit-field__label {
+      align-self: end;
+    }
   }
 
   &__settings {
