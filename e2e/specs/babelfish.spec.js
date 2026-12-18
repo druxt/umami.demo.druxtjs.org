@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-// cspell:ignore Artículos Buscar cada tipo Elaboración Esta Ingredientes Preparación recetas semana
+// cspell:ignore Artículos Buscar cada tipo Cuéntanos parece presentación renderizado validado Elaboración Esta Ingredientes Preparación recetas semana
 const { openEdit, visit } = require('./helpers')
 
 /** The element matching `text` now, held by place so it can change. */
@@ -177,6 +177,31 @@ test.describe('the Babelfish, with a pointer', () => {
       await result.hover()
       await expect(result).not.toContainText('mishaps', { timeout: 500 })
     }).toPass()
+  })
+
+  test('sentences with code in them turn over whole', async ({ page }) => {
+    await visit(page, '/en/contact')
+    await fishOn(page)
+
+    // The note under the form, from the code in the middle of it.
+    const note = page.locator('.druxt-note code', { hasText: 'contact_message' })
+    // Forced: the code moves as the words around it change.
+    await note.hover({ force: true })
+    await expect(page.locator('[data-babel-peek]')).toContainText(
+      'lee la presentación del formulario contact_message',
+    )
+
+    // The feedback block in the footer.
+    const title = page.locator('.feedback__title')
+    await title.hover()
+    await expect(title).toHaveText('Cuéntanos qué te parece')
+    const copy = page.locator('.feedback__copy span')
+    await copy.hover()
+    await expect(copy).toContainText('renderizado por DruxtEntityForm y validado')
+
+    // And back when the pointer moves on.
+    await page.locator('.masthead__wordmark').hover()
+    await expect(copy).toContainText('rendered by DruxtEntityForm and validated')
   })
 
   test('the featured articles beside an article turn over', async ({

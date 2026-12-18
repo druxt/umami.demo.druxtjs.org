@@ -7,6 +7,7 @@ import {
   labelsFrom,
   freshFor,
   stringMap,
+  templateMap,
 } from './babel.mjs'
 
 test('the other language is the one not showing', () => {
@@ -92,4 +93,29 @@ test('a config entity is in the language it was asked for', () => {
   const view = { attributes: { langcode: 'en', dependencies: {}, label: 'Inicio' } }
   assert.equal(isTranslation(view, 'es'), true)
   assert.equal(isTranslation({ attributes: { langcode: 'en' } }, 'es'), false)
+})
+
+test('a sentence with markup in it turns over as a whole', () => {
+  const tr = templateMap(
+    { body: '{component} reads the {form} form display.', other: 'Plain' },
+    { body: '{component} lee la presentación del formulario {form}.', other: 'Llano' }
+  )
+  // The text around each element, as the page has it.
+  assert.deepEqual(tr(['', '  reads the\n  ', ' form display. ']), [
+    '',
+    ' lee la presentación del formulario ',
+    '.',
+  ])
+  assert.equal(tr(['', ' reads the ', ' form display, mostly.']), null)
+  assert.equal(tr(['Plain']), null)
+})
+
+test('a sentence whose values change places is left as it is', () => {
+  const tr = templateMap({ a: '{x} before {y}' }, { a: '{y} antes de {x}' })
+  assert.equal(tr(['', ' before ', '']), null)
+})
+
+test('values with only spaces between them are no sentence', () => {
+  const tr = templateMap({ long: '{d} {month} {y}' }, { long: '{d} de {month} de {y}' })
+  assert.equal(tr(['', ' ', ' ', '']), null)
 })

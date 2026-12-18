@@ -117,3 +117,42 @@ export const stringMap = (from, to) => {
     return String(text).replace(core, translated)
   }
 }
+
+const PLACEHOLDER = /\{(\w+)\}/
+const squash = (text) => text.replace(/\s+/g, ' ').trim()
+
+/**
+ * Strings with values in them, such as a sentence with `<code>` in the
+ * middle, as the text between the values. Given that text as an element
+ * holds it, one piece per gap between its child elements, it answers the
+ * same pieces in the other language, or null. A message whose values change
+ * places in the other language is left alone, since the elements would
+ * have to move.
+ */
+export const templateMap = (from, to) => {
+  const source = flatten(from)
+  const target = flatten(to)
+  const byShape = new Map()
+  for (const [key, text] of Object.entries(source)) {
+    const other = target[key]
+    if (!other || other === text || !PLACEHOLDER.test(text)) continue
+    // split() with a group keeps the names at the odd places.
+    const mine = text.split(PLACEHOLDER)
+    const theirs = other.split(PLACEHOLDER)
+    const names = (parts) => parts.filter((part, i) => i % 2)
+    if (names(mine).join() !== names(theirs).join()) continue
+    const shape = mine
+      .filter((part, i) => !(i % 2))
+      .map(squash)
+      .join('\u0000')
+    // Words between the values, or any row of elements would match.
+    if (!/\p{L}/u.test(shape)) continue
+    if (!byShape.has(shape)) {
+      byShape.set(shape, theirs.filter((part, i) => !(i % 2)))
+    }
+  }
+  return (pieces) => {
+    if (!pieces || pieces.length < 2) return null
+    return byShape.get(pieces.map(squash).join('\u0000')) || null
+  }
+}

@@ -1,4 +1,4 @@
-import { stringMap } from '~/utils/babel.mjs'
+import { stringMap, templateMap } from '~/utils/babel.mjs'
 import { langcodeOf } from '~/utils/lang'
 
 /**
@@ -65,6 +65,41 @@ export default ({ app, store }) => {
     return maps[key] || (() => null)
   }
 
+  /** The site's strings with values in them, such as markup, likewise. */
+  const templates = (from, to) => {
+    const key = `${from}>${to}~`
+    const messages = (app.i18n || {}).messages || {}
+    if (!maps[key] && messages[from] && messages[to]) {
+      maps[key] = templateMap(messages[from], messages[to])
+    }
+    return maps[key] || (() => null)
+  }
+
+  /**
+   * An element's text between its child elements, such as a sentence with
+   * `<code>` in it, and that text in the other language: one run of text
+   * nodes and one answer per gap, or null when it is no such sentence.
+   */
+  const sentenceOf = (el) => {
+    if (!el || ![...el.childNodes].some((node) => node.nodeType === 1)) {
+      return null
+    }
+    const runs = [[]]
+    for (const node of el.childNodes) {
+      if (node.nodeType === 1) runs.push([])
+      else if (node.nodeType === 3) runs[runs.length - 1].push(node)
+    }
+    const from = langcodeOf(app.router.currentRoute.path)
+    const answer = templates(from, babel().other)(
+      runs.map((run) => run.map((node) => node.nodeValue).join(''))
+    )
+    // A gap with no text node has nowhere to put its text.
+    if (!answer || runs.some((run, i) => !run.length && answer[i].trim())) {
+      return null
+    }
+    return { runs, answer }
+  }
+
   /** The fetched entities' text, from the page's language to the other. */
   const entityTexts = () => {
     const out = new Map()
@@ -99,6 +134,11 @@ export default ({ app, store }) => {
     }
     // A field shows its placeholder.
     if (target.placeholder) return target
+    // A sentence with markup in it turns over whole, from any part of it.
+    for (let el = target, up = 0; el && up < 3; el = el.parentElement, up++) {
+      if (sectionOf(el) || el === document.body) break
+      if (sentenceOf(el)) return el
+    }
     // A link or a button is one thing, such as a whole card. Otherwise the
     // element under the pointer, when it holds text of its own, such as a
     // label or a kicker, or the paragraph or heading around it.
@@ -142,8 +182,20 @@ export default ({ app, store }) => {
     if (!el) return false
     const tr = translator()
     const texts = new Map()
+    const sentence = sentenceOf(el)
+    if (sentence) {
+      sentence.runs.forEach((run, i) => {
+        run.forEach((node, j) => {
+          const now = j ? '' : sentence.answer[i]
+          if (now !== node.nodeValue) {
+            texts.set(node, { was: node.nodeValue, now })
+          }
+        })
+      })
+    }
     const walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT)
     for (let node = walk.nextNode(); node; node = walk.nextNode()) {
+      if (texts.has(node)) continue
       const now = tr(node.nodeValue)
       if (now && now !== node.nodeValue) {
         texts.set(node, { was: node.nodeValue, now })

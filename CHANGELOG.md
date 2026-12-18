@@ -15,7 +15,7 @@ The demo is a site without releases, so changes are grouped by date.
   again when the pointer moves on, while links still work. On a phone a tap
   turns a part over and a second tap turns it back, or, on a link, follows
   it. It reaches Drupal's content, its field labels, tag names, menus,
-  views and search results, and the site's own text and search field, each
+  views and search results, and the site's own text, sentences with code in them included, and the search field, each
   outlined in its own colour, and keeps a banner at its height. A part
   Drupal has no translation for says so. Escape turns the fish off.
 - Changing language keeps the reader's place. The page in the new language
