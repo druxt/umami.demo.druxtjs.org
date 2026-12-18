@@ -35,15 +35,63 @@ const sectionAttrs = (vm, id, active, missing) => {
  * showing for it, and `babelSection('title')` marks the element holding it.
  * Expects `entity` (DruxtEntityMixin).
  */
-export const babelEntity = {
+/**
+ * Keeps the entities a component shows registered with the Babelfish, which
+ * fetches each in the other language while the fish is on. A component sets
+ * `babelEntities` to a list of `{ type, id, mode }`; the list can change.
+ */
+export const babelRegistry = {
+  watch: {
+    babelEntities(list) {
+      this.babelHold(list)
+    },
+  },
+
   mounted() {
-    const { type, id } = this.entity || {}
-    this.$store.commit('babel/register', { type, id, mode: this.mode })
+    this.babelHold(this.babelEntities)
   },
 
   beforeDestroy() {
-    const { type, id } = this.entity || {}
-    this.$store.commit('babel/unregister', { type, id })
+    this.babelHold([])
+  },
+
+  methods: {
+    babelHold(list) {
+      const keyOf = ({ type, id }) => `${type}:${id}`
+      const next = (list || []).filter((e) => e && e.type && e.id)
+      const held = this.babelHeld || []
+      const nextKeys = new Set(next.map(keyOf))
+      const heldKeys = new Set(held.map(keyOf))
+      for (const e of held) {
+        if (!nextKeys.has(keyOf(e))) this.$store.commit('babel/unregister', e)
+      }
+      for (const e of next) {
+        if (!heldKeys.has(keyOf(e))) this.$store.commit('babel/register', e)
+      }
+      this.babelHeld = next
+    },
+  },
+}
+
+export const babelEntity = {
+  mixins: [babelRegistry],
+
+  computed: {
+    /**
+     * The entity, and any entity it references through the fields named in
+     * the component's `babelRelationships` option, such as a card's category.
+     */
+    babelEntities() {
+      const { type, id, relationships = {} } = this.entity || {}
+      const list = [{ type, id, mode: this.mode }]
+      for (const field of this.$options.babelRelationships || []) {
+        const data = (relationships[field] || {}).data
+        for (const ref of Array.isArray(data) ? data : data ? [data] : []) {
+          list.push({ type: ref.type, id: ref.id })
+        }
+      }
+      return list
+    },
   },
 
   methods: {

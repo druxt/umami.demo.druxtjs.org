@@ -1,6 +1,13 @@
 const { test, expect } = require('@playwright/test')
-// cspell:ignore Artículos Elaboración Esta Ingredientes
+// cspell:ignore Artículos Buscar cada tipo Elaboración Esta Ingredientes Preparación recetas semana
 const { openEdit, visit } = require('./helpers')
+
+/** The element matching `text` now, held by place so it can change. */
+async function byText(page, selector, text) {
+  const all = page.locator(selector)
+  const texts = await all.allTextContents()
+  return all.nth(texts.findIndex((t) => t.trim() === text))
+}
 
 // The Babelfish shows any part of a page in the other language: under the
 // pointer on a screen with one, or tapped on a touch screen.
@@ -88,6 +95,102 @@ test.describe('the Babelfish, with a pointer', () => {
     expect(registered.some((k) => k.startsWith('block_content--'))).toBe(true)
   })
 
+  test('the front page turns over, card by card and label by label', async ({
+    page,
+  }) => {
+    await visit(page, '/en')
+    await fishOn(page)
+
+    // A card's title is Drupal's, in the other language.
+    const teaser = page.locator('.teaser').first()
+    const title = teaser.locator('.teaser__title')
+    const english = await title.textContent()
+    await title.hover()
+    await expect(title).not.toHaveText(english)
+    await expect(teaser).toHaveAttribute('lang', 'es')
+
+    // The site's own words, outside any section.
+    const label = await byText(page, '.band__label', 'This week')
+    await label.hover()
+    await expect(label).toHaveText('Esta semana')
+
+    // A collection is a term, named in Spanish.
+    const collection = await byText(page, '.collections__link', 'Alcohol free')
+    await collection.hover()
+    await expect(collection).toHaveText('Sin alcohol')
+
+    // The view's header is config, translated in Drupal, and a sentence
+    // with "of" in it is never taken for "{n} of {count}".
+    const header = page.locator('.band__title p').first()
+    await header.hover()
+    await expect(header).toHaveText(/^Explore recetas para cada tipo/)
+
+    // A banner in Spanish keeps its height.
+    const track = page.locator('.carousel__track')
+    const height = (await track.boundingBox()).height
+    await page.locator('.carousel__slide--on .banner__summary').hover()
+    await expect(page.locator('.carousel__slide--on [data-babel-peek]')).toHaveCount(1)
+    expect((await track.boundingBox()).height).toBe(height)
+
+    // Away from it, it is English again.
+    await page.locator('.masthead__wordmark').hover()
+    await expect(label).toHaveText('This week')
+    await expect(title).toHaveText(english)
+  })
+
+  test('labels turn over, and links keep the fish', async ({ page }) => {
+    await visit(page, RECIPE)
+    await fishOn(page)
+    const prep = page.locator('.stat-grid__label', { hasText: 'Prep' })
+    await prep.hover()
+    await expect(prep).toHaveText('Preparación')
+
+    const link = page.locator('.recipe-tags a').first()
+    await link.hover()
+    expect(
+      await link.evaluate((el) => getComputedStyle(el).cursor),
+    ).toContain('babelfish.svg')
+
+    // A click still follows it.
+    await link.click()
+    await expect(page).not.toHaveURL(new RegExp(`${RECIPE}$`))
+  })
+
+  test('the search panel turns over, field and all', async ({ page }) => {
+    await visit(page, '/en')
+    await fishOn(page)
+    await page.locator('[aria-controls="search"]').first().click()
+    const heading = page.locator('#search h2')
+    await heading.hover()
+    await expect(heading).toHaveText('Buscar')
+    const field = page.locator('#search input').first()
+    await field.hover()
+    await expect(field).toHaveAttribute('placeholder', 'Buscar recetas')
+
+    // A result from anywhere on the site, not only from this page.
+    await field.fill('mishaps')
+    const result = page.locator('#search .teaser__title').first()
+    await expect(result).toContainText('mishaps')
+    // Fetched once it shows, so it turns over a moment later.
+    await expect(async () => {
+      await heading.hover()
+      await result.hover()
+      await expect(result).not.toContainText('mishaps', { timeout: 500 })
+    }).toPass()
+  })
+
+  test('the featured articles beside an article turn over', async ({
+    page,
+  }) => {
+    await visit(page, '/en/articles/give-your-oatmeal-the-ultimate-makeover')
+    await fishOn(page)
+    const title = page.locator('.article-page__more .recipe-card__title').first()
+    await title.scrollIntoViewIfNeeded()
+    const english = await title.textContent()
+    await title.hover()
+    await expect(title).not.toHaveText(english)
+  })
+
   test('Escape turns it off', async ({ page }) => {
     await visit(page, RECIPE)
     await fishOn(page)
@@ -116,6 +219,35 @@ test.describe('the Babelfish, by touch', () => {
     const before = await box.isChecked()
     await page.locator(`label[for="${await box.getAttribute('id')}"]`).tap()
     await expect(box).toBeChecked({ checked: !before })
+  })
+
+  test('a tapped card turns over, and a second tap follows it', async ({
+    page,
+  }) => {
+    await visit(page, '/en')
+    await fishOn(page)
+    const title = page.locator('.teaser__title').first()
+    const english = await title.textContent()
+    await title.tap()
+    await expect(title).not.toHaveText(english)
+    await expect(page).toHaveURL(/\/en$/)
+    await title.tap()
+    await expect(page).not.toHaveURL(/\/en$/)
+  })
+
+  test('the drawer menu turns over, and a second tap follows it', async ({
+    page,
+  }) => {
+    await visit(page, '/en')
+    await fishOn(page)
+    await page.locator('[aria-controls="menu"]:visible').first().tap()
+    await expect(page.locator('.drawer__link').first()).toBeVisible()
+    const link = await byText(page, '.drawer__link', 'Articles')
+    await link.tap()
+    await expect(link).toHaveText('Artículos')
+    await expect(page).toHaveURL(/\/en$/)
+    await link.tap()
+    await expect(page).toHaveURL(/\/en\/articles$/)
   })
 
   test('a tap shows a section in Spanish, and a second tap brings it back', async ({

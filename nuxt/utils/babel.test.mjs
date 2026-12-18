@@ -6,6 +6,7 @@ import {
   isTranslation,
   labelsFrom,
   freshFor,
+  stringMap,
 } from './babel.mjs'
 
 test('the other language is the one not showing', () => {
@@ -50,4 +51,45 @@ test('each answer checks the page is still the one it was asked for', () => {
   assert.equal(fresh(), false)
   page = 3
   assert.equal(fresh(), false)
+})
+
+test('the site strings translate by their text, with their values', () => {
+  const tr = stringMap(
+    {
+      recipe: { prep: 'Prep', min: '{n} min' },
+      listing: { medium: 'Medium' },
+      article: { readTime: '{n} min read' },
+    },
+    {
+      recipe: { prep: 'Preparación', min: '{n} min' },
+      listing: { medium: 'Media' },
+      article: { readTime: '{n} min de lectura' },
+    }
+  )
+  assert.equal(tr('Prep'), 'Preparación')
+  assert.equal(tr('  Prep \n'), '  Preparación \n')
+  assert.equal(tr('4 min read'), '4 min de lectura')
+  assert.equal(tr('60 min · Medium'), '60 min · Media')
+  assert.equal(tr('Crema catalana'), null)
+  assert.equal(tr(''), null)
+})
+
+test('a count in a string never matches words in a sentence', () => {
+  const tr = stringMap(
+    { position: '{n} of {count}', waiting: 'Waiting for {name} to deal' },
+    { position: '{n} de {count}', waiting: 'Esperando a que {name} reparta' }
+  )
+  assert.equal(
+    tr('Explore recipes across every type of occasion, and skill level'),
+    null
+  )
+  assert.equal(tr('2 of 5'), '2 de 5')
+  assert.equal(tr('Waiting for Sam Lee to deal'), 'Esperando a que Sam Lee reparta')
+  assert.equal(tr('Waiting for a b c d e f to deal'), null)
+})
+
+test('a config entity is in the language it was asked for', () => {
+  const view = { attributes: { langcode: 'en', dependencies: {}, label: 'Inicio' } }
+  assert.equal(isTranslation(view, 'es'), true)
+  assert.equal(isTranslation({ attributes: { langcode: 'en' } }, 'es'), false)
 })

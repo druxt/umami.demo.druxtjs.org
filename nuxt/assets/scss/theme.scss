@@ -6964,18 +6964,23 @@ $go-kinds: (
 // With the fish on, the cursor is the fish and each section shows where it
 // starts and ends: Drupal's content underlined in spice, the site's own
 // strings in teal, so a visitor sees which text comes from where.
+// The fish wins over every other cursor while it is on, links and
+// buttons included: they translate rather than act.
 body.is-babelfish {
-  cursor: url('/babelfish.svg') 4 16, auto;
-
-  a,
-  button,
-  [data-babel] {
-    cursor: url('/babelfish.svg') 4 16, auto;
+  &,
+  * {
+    cursor: url('/babelfish.svg') 4 16, auto !important;
   }
 
   [data-babel-control],
   [data-babel-control] * {
-    cursor: pointer;
+    cursor: pointer !important;
+  }
+
+  // Anything else peeked at, such as a card or a button.
+  [data-babel-peek] {
+    outline: 1px dashed $druxt-teal;
+    outline-offset: 4px;
   }
 
   [data-babel] {

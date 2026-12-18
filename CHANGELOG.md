@@ -12,11 +12,12 @@ The demo is a site without releases, so changes are grouped by date.
 - The Babelfish, beside the language switch, shows any part of a page in
   the other language without leaving it. With the fish on, the part under
   the pointer turns into Spanish, or English on a Spanish page, and back
-  again when the pointer moves on. On a phone a tap turns a part over and a
-  second tap turns it back, and a link inside it waits until the fish is
-  off. It reaches Drupal's content, its field labels, tag names and menus,
-  and the site's own text, each outlined in its own colour. A part Drupal
-  has no translation for says so. Escape turns the fish off.
+  again when the pointer moves on, while links still work. On a phone a tap
+  turns a part over and a second tap turns it back, or, on a link, follows
+  it. It reaches Drupal's content, its field labels, tag names, menus,
+  views and search results, and the site's own text and search field, each
+  outlined in its own colour, and keeps a banner at its height. A part
+  Drupal has no translation for says so. Escape turns the fish off.
 - Changing language keeps the reader's place. The page in the new language
   replaces the old one where it stands, with no blank page between them and
   no jump to the top, because its content is fetched before the address

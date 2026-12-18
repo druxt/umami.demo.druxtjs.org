@@ -16,8 +16,11 @@ export const sectionId = (type, id, field) => [type, id, field].join(':')
  */
 export const isTranslation = (resource, langcode) => {
   if (!resource) return false
-  const own = (resource.attributes || {}).langcode
-  return own === undefined || own === langcode
+  const attributes = resource.attributes || {}
+  // Config, such as a view, keeps its own langcode; Drupal serves its
+  // translated values in its place.
+  if ('dependencies' in attributes) return true
+  return attributes.langcode === undefined || attributes.langcode === langcode
 }
 
 /** A schema's field labels, by field. */
@@ -36,4 +39,81 @@ export const labelsFrom = (schema) =>
 export const freshFor = (getPage) => {
   const page = getPage()
   return () => getPage() === page
+}
+
+/** Every string in a nested message object, by its dotted key. */
+const flatten = (messages, prefix = '', out = {}) => {
+  for (const [key, value] of Object.entries(messages || {})) {
+    const path = prefix ? `${prefix}.${key}` : key
+    if (typeof value === 'string') out[path] = value
+    else if (value && typeof value === 'object') flatten(value, path, out)
+  }
+  return out
+}
+
+const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+
+/**
+ * The site's own strings, from one language's messages to another's, found
+ * by their text: `tr('Prep')` is 'Preparación'. A string with values, such
+ * as '{n} min read', matches any value and carries it across. Text made of
+ * strings joined by ' · ' translates part by part. Anything else is null.
+ */
+const NUMERIC = new Set([
+  'n',
+  'count',
+  'total',
+  'shown',
+  'max',
+  'd',
+  'y',
+  'round',
+  'rounds',
+  'turn',
+  'status',
+])
+
+export const stringMap = (from, to) => {
+  const source = flatten(from)
+  const target = flatten(to)
+  const exact = new Map()
+  const patterns = []
+  for (const [key, text] of Object.entries(source)) {
+    const other = target[key]
+    if (!other || other === text || !text.trim()) continue
+    if (!/\{\w+\}/.test(text)) {
+      if (!exact.has(text)) exact.set(text, other)
+      continue
+    }
+    const names = []
+    const pattern = escape(text).replace(/\\\{(\w+)\\\}/g, (m, name) => {
+      names.push(name)
+      // A count or a date part is a number. Anything else is a few words,
+      // so that "{n} of {count}" can never swallow a sentence with "of" in
+      // it.
+      return NUMERIC.has(name) ? '(\\d[\\d.,]*)' : '(\\S+(?: \\S+){0,3}?)'
+    })
+    patterns.push({ re: new RegExp(`^${pattern}$`), names, other })
+  }
+  const one = (text) => {
+    if (exact.has(text)) return exact.get(text)
+    for (const { re, names, other } of patterns) {
+      const match = text.match(re)
+      if (!match) continue
+      return names.reduce(
+        (out, name, i) => out.replace(`{${name}}`, match[i + 1]),
+        other
+      )
+    }
+    return null
+  }
+  return (text) => {
+    const core = String(text || '').trim()
+    if (!core) return null
+    const parts = core.split(' · ')
+    const done = parts.map((part) => one(part))
+    if (done.every((part) => part === null)) return null
+    const translated = done.map((part, i) => part ?? parts[i]).join(' · ')
+    return String(text).replace(core, translated)
+  }
 }

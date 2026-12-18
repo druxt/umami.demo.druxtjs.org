@@ -35,17 +35,20 @@
           <DruxtSearchbar ref="search" compact />
         </div>
 
-        <DruxtMenu class="drawer__menu" component="nav" name="main">
-          <!-- The slot replaces the menu's own list item, so it keeps one:
-               a list holds nothing but items. -->
-          <template #item="{ item: { entity }, to }">
-            <li class="drawer__item">
-              <nuxt-link class="drawer__link" :to="to" @click.native="hide">
-                {{ entity.attributes.title }}
-              </nuxt-link>
-            </li>
-          </template>
-        </DruxtMenu>
+        <!-- The menu is one Babelfish section, as in the masthead. -->
+        <AppBabel id="menu:drawer" v-slot="{ title }" menu="main">
+          <DruxtMenu class="drawer__menu" component="nav" name="main">
+            <!-- The slot replaces the menu's own list item, so it keeps one:
+                 a list holds nothing but items. -->
+            <template #item="{ item: { entity }, to }">
+              <li class="drawer__item">
+                <nuxt-link class="drawer__link" :to="to" @click.native="hide">
+                  {{ title(entity) }}
+                </nuxt-link>
+              </li>
+            </template>
+          </DruxtMenu>
+        </AppBabel>
 
         <!-- Changing language keeps the drawer open: the page changes
              behind it, in place, and the menu with it. -->

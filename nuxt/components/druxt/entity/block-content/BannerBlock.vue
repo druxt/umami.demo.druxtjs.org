@@ -40,9 +40,10 @@
 import { DrupalJsonApiParams } from 'drupal-jsonapi-params'
 import { DruxtEntityMixin } from 'druxt-entity'
 import { mapActions } from 'vuex'
+import { babelEntity } from '~/mixins/babel'
 
 export default {
-  mixins: [DruxtEntityMixin],
+  mixins: [DruxtEntityMixin, babelEntity],
 
   props: {
     /** Editorial eyebrow above the banner title; the locale's when unset. */

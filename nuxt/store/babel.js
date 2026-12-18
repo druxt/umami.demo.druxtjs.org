@@ -37,6 +37,9 @@ export const state = () => ({
   // footer block, stays registered from one page to the next.
   registry: {},
   entities: {},
+  // The same entities in the page's own language, which the fish matches
+  // the text on the page against.
+  own: {},
   labels: {},
   menus: {},
   marked: {},
@@ -79,14 +82,19 @@ export const mutations = {
     if (other !== undefined) state.other = other
   },
 
-  register(state, { type, id, mode = 'default' }) {
+  /**
+   * An entity a section shows. `mode` is the display it renders in, whose
+   * field labels the fish fetches too; without one, such as for a view's
+   * config or a term named in a card, only the entity is fetched.
+   */
+  register(state, { type, id, mode = null }) {
     if (!type || !id) return
     const key = keyOf(type, id)
     const held = state.registry[key]
     set(state.registry, key, {
       type,
       id,
-      mode: held && held.mode !== 'default' ? held.mode : mode,
+      mode: (held && held.mode) || mode,
       count: ((held || {}).count || 0) + 1,
     })
   },
@@ -103,6 +111,10 @@ export const mutations = {
     const key = keyOf(type, id)
     if (missing) set(state.missing, key, true)
     else set(state.entities, key, resource)
+  },
+
+  addOwn(state, { type, id, resource }) {
+    set(state.own, keyOf(type, id), resource)
   },
 
   addLabels(state, { key, labels }) {
@@ -130,6 +142,7 @@ export const mutations = {
     state.path = null
     state.page += 1
     state.entities = {}
+    state.own = {}
     state.labels = {}
     state.menus = {}
     state.marked = {}
@@ -197,16 +210,19 @@ export const actions = {
 
     // The routed entity, whether or not a section has registered it yet.
     const wanted = { ...state.registry }
-    const { props = {} } = (rootState.druxtRouter || {}).route || {}
+    const { props = {}, type: routeType } =
+      (rootState.druxtRouter || {}).route || {}
     if (props.type && props.uuid && !wanted[keyOf(props.type, props.uuid)]) {
       wanted[keyOf(props.type, props.uuid)] = {
         type: props.type,
         id: props.uuid,
-        mode: 'full',
+        // A view, such as the front page, has no display to label.
+        mode: routeType === 'views' ? null : 'full',
       }
     }
 
     const prefix = `/${other}`
+    const ownPrefix = `/${langcodeOf(route.path)}`
     const tasks = []
     for (const { type, id, mode } of Object.values(wanted)) {
       const key = keyOf(type, id)
@@ -229,7 +245,19 @@ export const actions = {
           })
         )
       }
-      for (const display of new Set([mode, 'default'])) {
+      if (!state.own[key]) {
+        tasks.push(
+          dispatch(
+            'druxt/getResource',
+            { type, id, prefix: ownPrefix },
+            { root: true }
+          ).then((resource) => {
+            const data = (resource || {}).data
+            if (data && fresh()) commit('addOwn', { type, id, resource: data })
+          })
+        )
+      }
+      for (const display of mode ? new Set([mode, 'default']) : []) {
         const labelKey = `${type}--${display}`
         if (state.labels[labelKey]) continue
         tasks.push(
