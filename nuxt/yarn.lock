@@ -7558,62 +7558,62 @@ druxt-auth@0.5.0:
     "@nuxtjs/auth-next" "^5.0.0-1667386184.dfbbb54"
     http-proxy-middleware "^1.0.6"
 
-druxt-blocks@0.19.0-dev.20261217231820:
-  version "0.19.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-blocks/-/druxt-blocks-0.19.0-dev.20261217231820.tgz#136807ef65a26a3987de9168d855e73ec78b85dc"
-  integrity sha512-5sUy2zAUQGouMDOF4RewVAlqspbwcgZvai7zSCtkd3BTPdHnDUMHArmKK5wEkUP3YnCoXH6aVD+/9prrWMOQtQ==
+druxt-blocks@0.19.0-dev.20261218033553:
+  version "0.19.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-blocks/-/druxt-blocks-0.19.0-dev.20261218033553.tgz#db70b0ab0671d84da0321d469db7da5aa947946b"
+  integrity sha512-8SRjra06y4zi125CYDAH4s8To/bCYsSgPein07bCDALq9OxONRTCGrioRBOTOq1iGQGyoc7XwRCdnynr2saOkg==
   dependencies:
     axios "0.35.0"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
 
-druxt-breadcrumb@0.19.0-dev.20261217231820:
-  version "0.19.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-breadcrumb/-/druxt-breadcrumb-0.19.0-dev.20261217231820.tgz#21a83cfac3e4bf7e42c37fc98562e2afa725910d"
-  integrity sha512-sRNTLw7EbQPeZNZs9VBaCVC4JNM58CV05Gk5JNt5UFtAFvHYrPXCTiebdO6YaRauzFBoamUqMD0jHYA43eGMrg==
+druxt-breadcrumb@0.19.0-dev.20261218033553:
+  version "0.19.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-breadcrumb/-/druxt-breadcrumb-0.19.0-dev.20261218033553.tgz#2cac031991d16a275703b4f86a61b4512b39efaa"
+  integrity sha512-zX0Qja+8ZoCSdr64kb1Fl1b1a3PSNY0zLcGILRG7yZ+8aSOU/sEyz8zkFLa87DFA28BupnJsC0zNKVnoR8Sx1w==
   dependencies:
-    druxt "0.26.0-dev.20261217231820"
-    druxt-blocks "0.19.0-dev.20261217231820"
-    druxt-router "0.33.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
+    druxt-blocks "0.19.0-dev.20261218033553"
+    druxt-router "0.33.0-dev.20261218033553"
 
-druxt-entity@0.30.0-dev.20261217231820:
-  version "0.30.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-entity/-/druxt-entity-0.30.0-dev.20261217231820.tgz#d687ee5ae5915e5f3edc67bfa54989d2272651fd"
-  integrity sha512-AHI6BRkqnFKuGwpFCJcR0pk3K1hreER130nNCg7jPxq/e6MMRES2ES4uoT7EPTW4+7P6ZCOzi8cyD5ByJsytlw==
-  dependencies:
-    deepmerge "^4.3.1"
-    drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
-    druxt-router "0.33.0-dev.20261217231820"
-    druxt-schema "0.13.0-dev.20261217231820"
-
-druxt-menu@0.23.0-dev.20261217231820:
-  version "0.23.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-menu/-/druxt-menu-0.23.0-dev.20261217231820.tgz#41a0677a66e82e263deb6009ca97431134e0f72b"
-  integrity sha512-GjBolZtfZ4niUzbiLe2NLZ3LPzX8m0eTt/RNq47x0ny2jnBQ+C/K0b9GM9usUxuocKD+RV1jbaZUIqsAut3CSQ==
+druxt-entity@0.30.0-dev.20261218033553:
+  version "0.30.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-entity/-/druxt-entity-0.30.0-dev.20261218033553.tgz#2d156713dd96e6e49083b89ec3607831d0e986ac"
+  integrity sha512-0J4koWgOwRrQnySM2XjMWOPMMOk4upa5DOu0LN1z2NUcn/LsV0MFdD4YdPAEZ5sFQxThyLdViX1wnAhFfbjcqA==
   dependencies:
     deepmerge "^4.3.1"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
-    druxt-blocks "0.19.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
+    druxt-router "0.33.0-dev.20261218033553"
+    druxt-schema "0.13.0-dev.20261218033553"
 
-druxt-router@0.33.0-dev.20261217231820:
-  version "0.33.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-router/-/druxt-router-0.33.0-dev.20261217231820.tgz#c41585fb6ff32d689bd8b09e301483bb56b3a7e3"
-  integrity sha512-Te3P4Bh7wRh+dqLscS3tCT0gGwXv7fY0CyNALBtKe4WIdc/be7B28/aB21pWwoxiyXboXD1C5rKaxwgPVzMwbg==
+druxt-menu@0.23.0-dev.20261218033553:
+  version "0.23.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-menu/-/druxt-menu-0.23.0-dev.20261218033553.tgz#cec84a0d09707ccb46cc750da17b7ce8396f8e71"
+  integrity sha512-S1ujk2bzrf5yhLu8HGY4l/bO+qBI1ls5BrWRCIj7QcAsEsl5pgSaQJGaWJwaS+OIWdgn85iv1eoJGmd4MrcU2w==
+  dependencies:
+    deepmerge "^4.3.1"
+    drupal-jsonapi-params "^2.3.2"
+    druxt "0.26.0-dev.20261218033553"
+    druxt-blocks "0.19.0-dev.20261218033553"
+
+druxt-router@0.33.0-dev.20261218033553:
+  version "0.33.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-router/-/druxt-router-0.33.0-dev.20261218033553.tgz#b33e9621518184f610eeb0c3a3118dda9a130f7e"
+  integrity sha512-z+FcW+El8jlGkesHtAeaqOQIooDOJ3fMuxTs7yxgdoB4+3P1P2F28C7CJbCuoCz4xaVb1TLOIlexDUm66lz4bw==
   dependencies:
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
     url-parse "^1.5.10"
 
-druxt-schema@0.13.0-dev.20261217231820:
-  version "0.13.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-schema/-/druxt-schema-0.13.0-dev.20261217231820.tgz#0f61cecf43abfb1c9b904e43ec15fc20fa84089c"
-  integrity sha512-wM2L0qbMuSjV8KGIWVg0NSzojmtIqeaJSH53T60DtBkeezCmu2pPhO7lIzHEGsGzI5lK/q6BwhqmDL+wFeQsVA==
+druxt-schema@0.13.0-dev.20261218033553:
+  version "0.13.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-schema/-/druxt-schema-0.13.0-dev.20261218033553.tgz#81323dfa1b1c3606c07b74a92a3cf2ce33d9e8be"
+  integrity sha512-aUPJUWTy2/zGgGnyAP8MTYBroMtxiW3zpog9AjDkPZYVntNxWNYbg0l4F4pQIhr+v5hw3D694PeslOKjFbd0qQ==
   dependencies:
     consola "^2.15.3"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
 
 druxt-search@0.1.1:
   version "0.1.1"
@@ -7626,39 +7626,39 @@ druxt-search@0.1.1:
     md5 "^2.2.1"
     vuex "^3.5.1"
 
-druxt-site@0.16.0-dev.20261217231820:
-  version "0.16.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-site/-/druxt-site-0.16.0-dev.20261217231820.tgz#b51e9e76c4378fc5d145dfc28ed1041c0c2e7100"
-  integrity sha512-8s7+sfRBTGiaYjd03DPVVs31tRkQ/nhVXYjY2gK7GWFOLSZy3WnW0KycRiaOOw7Mx89kowe8ML+hWJxXLrllnA==
+druxt-site@0.16.0-dev.20261218033553:
+  version "0.16.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-site/-/druxt-site-0.16.0-dev.20261218033553.tgz#fe8ad11495fe679f38e9e2ec9a6cee4f310b25db"
+  integrity sha512-kov0hGmERzxu1sjIoCo6Cjjb+GbIZCUc49FMgJBcZEdH44jG4EYwJ4DPWuPmKYSmz690fIJ9Qk8LSLHZQbQ1Rg==
   dependencies:
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
-    druxt-blocks "0.19.0-dev.20261217231820"
-    druxt-breadcrumb "0.19.0-dev.20261217231820"
-    druxt-entity "0.30.0-dev.20261217231820"
-    druxt-menu "0.23.0-dev.20261217231820"
-    druxt-router "0.33.0-dev.20261217231820"
-    druxt-schema "0.13.0-dev.20261217231820"
-    druxt-views "0.24.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
+    druxt-blocks "0.19.0-dev.20261218033553"
+    druxt-breadcrumb "0.19.0-dev.20261218033553"
+    druxt-entity "0.30.0-dev.20261218033553"
+    druxt-menu "0.23.0-dev.20261218033553"
+    druxt-router "0.33.0-dev.20261218033553"
+    druxt-schema "0.13.0-dev.20261218033553"
+    druxt-views "0.24.0-dev.20261218033553"
 
-druxt-views@0.24.0-dev.20261217231820:
-  version "0.24.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt-views/-/druxt-views-0.24.0-dev.20261217231820.tgz#6bd6f1a4c40a7e3b06fc275fbbaecd9c005e7758"
-  integrity sha512-J5kOEu9byJR2/RwjeKbcYlV3TX6Y1AskNRdkQ4rasu8dnSWNx878/NFj/O8wYq0rTuCf2UrPsp0c43sARevw3g==
+druxt-views@0.24.0-dev.20261218033553:
+  version "0.24.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt-views/-/druxt-views-0.24.0-dev.20261218033553.tgz#0260156f625ec54931b4c2872d58fa733aa93934"
+  integrity sha512-6k4sp9VtEAjoqZpbS9XJlaL82svJP2fSh3aDZxm2dScw5T3JytI0Q4KiarEWSLer68nkUshay5AyGI2niyIVTw==
   dependencies:
     axios "0.35.0"
     deepmerge "^4.3.1"
     drupal-jsonapi-params "^2.3.2"
-    druxt "0.26.0-dev.20261217231820"
-    druxt-blocks "0.19.0-dev.20261217231820"
-    druxt-entity "0.30.0-dev.20261217231820"
-    druxt-router "0.33.0-dev.20261217231820"
+    druxt "0.26.0-dev.20261218033553"
+    druxt-blocks "0.19.0-dev.20261218033553"
+    druxt-entity "0.30.0-dev.20261218033553"
+    druxt-router "0.33.0-dev.20261218033553"
     md5 "^2.3.0"
 
-druxt@0.26.0-dev.20261217231820, druxt@^0.4.1:
-  version "0.26.0-dev.20261217231820"
-  resolved "https://registry.yarnpkg.com/druxt/-/druxt-0.26.0-dev.20261217231820.tgz#9a66c0338d839f6ca9f34f05365cc1fcb0515dc0"
-  integrity sha512-CUenGGkqb0IhyZRqGk/eo/MJbvy0zgZtqnDuwv5CJ2FlYsVt2Tvl/IRpdRUO5V/shpm+w35S2mJWQc2dBikffA==
+druxt@0.26.0-dev.20261218033553, druxt@^0.4.1:
+  version "0.26.0-dev.20261218033553"
+  resolved "https://registry.yarnpkg.com/druxt/-/druxt-0.26.0-dev.20261218033553.tgz#3be45a9bf9545ed04832021cc081c83a025271ed"
+  integrity sha512-RfX8E6i6w1W9RsSs3dJ1Q0BRxsSukEytrliLkdih5E8iAY91sM/30jmh3t8nkwhNsrTtsn1aEgDVcf/LJVZ0+Q==
   dependencies:
     "@nuxtjs/axios" "^5.13.6"
     "@nuxtjs/proxy" "^2.1.0"
