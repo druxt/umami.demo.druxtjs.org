@@ -119,3 +119,11 @@ test('values with only spaces between them are no sentence', () => {
   const tr = templateMap({ long: '{d} {month} {y}' }, { long: '{d} de {month} de {y}' })
   assert.equal(tr(['', ' ', ' ', '']), null)
 })
+
+test('a template line break between parts is only a space', () => {
+  const tr = stringMap(
+    { article: 'Article', readTime: '{n} min read' },
+    { article: 'Artículo', readTime: '{n} min de lectura' }
+  )
+  assert.equal(tr('\n  Article ·\n  2 min read\n'), '\n  Artículo · 2 min de lectura\n')
+})

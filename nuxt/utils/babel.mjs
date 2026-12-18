@@ -110,7 +110,8 @@ export const stringMap = (from, to) => {
   return (text) => {
     const core = String(text || '').trim()
     if (!core) return null
-    const parts = core.split(' · ')
+    // A template's line breaks render as spaces.
+    const parts = core.replace(/\s+/g, ' ').split(' · ')
     const done = parts.map((part) => one(part))
     if (done.every((part) => part === null)) return null
     const translated = done.map((part, i) => part ?? parts[i]).join(' · ')

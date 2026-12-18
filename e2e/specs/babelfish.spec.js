@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-// cspell:ignore Artículos Buscar cada tipo Cuéntanos parece presentación renderizado validado Elaboración Esta Ingredientes Preparación recetas semana
+// cspell:ignore Artículo Artículos Buscar cada tipo Cuéntanos formulario lectura parece presentación renderizado validado Elaboración Esta Ingredientes Preparación recetas semana
 const { openEdit, visit } = require('./helpers')
 
 /** The element matching `text` now, held by place so it can change. */
@@ -209,6 +209,12 @@ test.describe('the Babelfish, with a pointer', () => {
   }) => {
     await visit(page, '/en/articles/give-your-oatmeal-the-ultimate-makeover')
     await fishOn(page)
+
+    // The type and reading time in the rail beside the headline.
+    const rail = page.locator('.article-page__rail')
+    await rail.hover()
+    await expect(rail).toContainText(/Artículo\s*\d+ min de lectura/)
+
     const title = page.locator('.article-page__more .recipe-card__title').first()
     await title.scrollIntoViewIfNeeded()
     const english = await title.textContent()
