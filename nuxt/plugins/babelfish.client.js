@@ -257,16 +257,27 @@ export default ({ app, store }) => {
       const link = event.target.closest('a[href]')
       const section = sectionOf(event.target)
       if (section && link && babel().marked[section.dataset.babel]) return
+      // One thing at a time: a tap on something new puts the last back,
+      // and a tap on nothing to translate puts everything back.
+      const unmarkOthers = (keep) => {
+        for (const id of Object.keys(babel().marked)) {
+          if (id !== keep) store.commit('babel/unmark', id)
+        }
+      }
       if (section) {
         event.preventDefault()
         event.stopPropagation()
-        store.dispatch('babel/flip', section.dataset.babel)
+        const id = section.dataset.babel
+        restore()
+        unmarkOthers(id)
+        store.dispatch('babel/flip', id)
         return
       }
       // A second tap on what is peeked at turns it back, or, on a link,
       // follows it.
       const el = peekOf(event.target)
       if (peeked && peeked.el === el && link) return
+      unmarkOthers(null)
       if (peeked && peeked.el === el) {
         event.preventDefault()
         event.stopPropagation()
@@ -274,6 +285,8 @@ export default ({ app, store }) => {
       } else if (peek(el)) {
         event.preventDefault()
         event.stopPropagation()
+      } else {
+        restore()
       }
     },
     true

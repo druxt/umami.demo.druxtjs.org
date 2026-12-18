@@ -1,5 +1,5 @@
 const { test, expect } = require('@playwright/test')
-// cspell:ignore Artículo Artículos Buscar cada tipo Cuéntanos formulario lectura parece presentación renderizado validado Elaboración Esta Ingredientes Preparación recetas semana
+// cspell:ignore Artículo Comida Revista Artículos Buscar cada tipo Cuéntanos formulario lectura parece presentación renderizado validado Elaboración Esta Ingredientes Preparación recetas semana
 const { openEdit, visit } = require('./helpers')
 
 /** The element matching `text` now, held by place so it can change. */
@@ -264,6 +264,30 @@ test.describe('the Babelfish, by touch', () => {
     await expect(page).toHaveURL(/\/en$/)
     await title.tap()
     await expect(page).not.toHaveURL(/\/en$/)
+  })
+
+  test('one thing at a time: a new tap puts the last one back', async ({
+    page,
+  }) => {
+    await visit(page, '/en')
+    await fishOn(page)
+    const print = page.getByText('Umami Food Magazine', { exact: true }).first()
+    await print.scrollIntoViewIfNeeded()
+    await print.tap()
+    await expect(page.getByText('Revista de Comida Umami')).toBeVisible()
+    const title = page.locator('.feedback__title')
+    await title.tap()
+    await expect(title).toHaveText('Cuéntanos qué te parece')
+    await expect(page.getByText('Umami Food Magazine', { exact: true }).first()).toBeVisible()
+
+    const copy = page.locator('.feedback__copy span')
+    await copy.tap({ position: { x: 20, y: 8 } })
+    await expect(copy).toContainText('renderizado por DruxtEntityForm')
+    await expect(title).toHaveText('Tell us what you think')
+
+    // A tap on nothing to translate puts it all back.
+    await page.locator('.feedback').tap({ position: { x: 4, y: 4 } })
+    await expect(copy).toContainText('rendered by DruxtEntityForm')
   })
 
   test('the drawer menu turns over, and a second tap follows it', async ({
