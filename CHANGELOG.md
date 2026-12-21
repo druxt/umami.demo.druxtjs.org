@@ -51,6 +51,7 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Changed
 
+- Drupal 11.5: `drupal/core-recommended` 11.5.1, up from 11.4.13.
 - The backend moves to Drupal 11, and runs without Docker for development
   and CI.
 - Drupal 11.4.8 and `drupal/druxt` 1.3.1.
