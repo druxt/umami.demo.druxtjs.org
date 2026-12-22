@@ -13,7 +13,7 @@
       :hreflang="code"
       :lang="code"
       :to="path(code)"
-      @click.native.capture="onSwitch(code)"
+      @click.native.capture="onSwitch(code, $event)"
     >
       <img
         v-if="flags[code].svg"
@@ -104,8 +104,16 @@ export default {
 
   methods: {
     /** The same page in another language: see plugins/lang-switch.client.js. */
-    onSwitch(code) {
-      if (code !== this.current) {
+    onSwitch(code, event = {}) {
+      // A click that opens another tab or window leaves this page where it
+      // is, so it is not a switch in place.
+      const elsewhere =
+        event.button > 0 ||
+        event.metaKey ||
+        event.ctrlKey ||
+        event.shiftKey ||
+        event.altKey
+      if (code !== this.current && !elsewhere) {
         languageSwitch.set(this.path(code).split('#')[0])
       }
       this.$emit('switch', code)

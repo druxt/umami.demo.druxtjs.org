@@ -136,7 +136,10 @@ export function flagFor(
 ) {
   let region = zoneRegion(langcode, timeZone)
   for (const tag of region ? [] : languages || []) {
-    const [lang, country] = String(tag).split('-')
+    // The region is the subtag of two letters or three digits after the
+    // language, past a script such as Latn in en-Latn-AU.
+    const [lang, ...rest] = String(tag).split(/[-_]/)
+    const country = rest.find((part) => /^([a-z]{2}|\d{3})$/i.test(part))
     if (lang.toLowerCase() !== langcode) continue
     const code = String(country || '').toUpperCase()
     if (COUNTRIES.has(code)) {

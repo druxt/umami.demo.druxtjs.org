@@ -22,6 +22,9 @@ const MENUS = ['main', 'footer']
 /** An entity, by its JSON:API type and id. */
 const keyOf = (type, id) => `${type}:${id}`
 
+// The newest prepare(), counted on the client, where it runs.
+let preparing = 0
+
 export const state = () => ({
   on: false,
   other: 'es',
@@ -202,6 +205,9 @@ export const actions = {
    * already held is not fetched twice.
    */
   async prepare({ commit, dispatch, state, rootState }) {
+    // A newer prepare() for the same page may fetch what this one doesn't,
+    // so only the newest says when the page is ready.
+    const run = ++preparing
     const route = this.$router.currentRoute
     const other = otherLang(langcodeOf(route.path))
     if (state.path !== route.path) commit('reset')
@@ -292,7 +298,7 @@ export const actions = {
     const results = await Promise.allSettled(tasks)
     // The page changed while this ran: the new page's own prepare() holds
     // the store now, started by the route change.
-    if (!fresh()) return
+    if (!fresh() || run !== preparing) return
     const failed = results.filter((r) => r.status === 'rejected')
     commit('setStatus', { status: failed.length ? 'partial' : 'ready' })
   },

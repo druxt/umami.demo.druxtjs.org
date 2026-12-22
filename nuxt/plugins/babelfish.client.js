@@ -123,7 +123,7 @@ export default ({ app, store }) => {
     const drupal = entityTexts()
     return (text) => {
       const core = text.trim()
-      if (drupal.has(core)) return text.replace(core, drupal.get(core))
+      if (drupal.has(core)) return text.replace(core, () => drupal.get(core))
       return site(text)
     }
   }
@@ -131,7 +131,14 @@ export default ({ app, store }) => {
   // The element peeked at now, and its text as it was.
   let peeked = null
   const peekOf = (target) => {
-    if (!target || !target.closest || sectionOf(target) || isControl(target)) {
+    if (
+      !target ||
+      !target.closest ||
+      sectionOf(target) ||
+      isControl(target) ||
+      // The editor's text is the editor's: it would redraw over a peek.
+      target.closest('[contenteditable="true"]')
+    ) {
       return null
     }
     // A field shows its placeholder.

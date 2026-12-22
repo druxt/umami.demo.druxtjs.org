@@ -5,6 +5,7 @@ export default {
     off: 'Desactivar',
     missing: 'No hay versión en {lang}',
     showing: 'Mostrando {lang}',
+    partial: 'Parte de la versión en {lang} no se pudo cargar',
   },
   lang: {
     en: 'inglés',

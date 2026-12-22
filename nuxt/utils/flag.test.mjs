@@ -71,3 +71,8 @@ test('a time zone where the language is not spoken leaves the browser to decide'
   assert.equal(region('en', ['en-AU'], { timeZone: 'Etc/UTC' }), 'AU')
   assert.equal(region('en', ['en-AU'], { timeZone: undefined }), 'AU')
 })
+
+test('a script subtag before the region is passed over', () => {
+  assert.equal(region('en', ['en-Latn-AU']), 'AU')
+  assert.equal(region('es', ['es-Latn-MX']), 'MX')
+})

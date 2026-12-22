@@ -78,8 +78,19 @@ export const stringMap = (from, to) => {
   const target = flatten(to)
   const exact = new Map()
   const patterns = []
-  for (const [key, text] of Object.entries(source)) {
-    const other = target[key]
+  // A plural message such as '{n} card | {n} cards' renders one of its
+  // alternatives, so each is matched on its own, against the other
+  // language's alternative in the same place.
+  const pairs = []
+  for (const [key, whole] of Object.entries(source)) {
+    if (!target[key]) continue
+    const from = whole.split(' | ')
+    const to = target[key].split(' | ')
+    from.forEach((text, i) =>
+      pairs.push([text, to[Math.min(i, to.length - 1)]])
+    )
+  }
+  for (const [text, other] of pairs) {
     if (!other || other === text || !text.trim()) continue
     if (!/\{\w+\}/.test(text)) {
       if (!exact.has(text)) exact.set(text, other)
@@ -101,7 +112,7 @@ export const stringMap = (from, to) => {
       const match = text.match(re)
       if (!match) continue
       return names.reduce(
-        (out, name, i) => out.replace(`{${name}}`, match[i + 1]),
+        (out, name, i) => out.replace(`{${name}}`, () => match[i + 1]),
         other
       )
     }
@@ -111,11 +122,15 @@ export const stringMap = (from, to) => {
     const core = String(text || '').trim()
     if (!core) return null
     // A template's line breaks render as spaces.
-    const parts = core.replace(/\s+/g, ' ').split(' · ')
+    const flat = core.replace(/\s+/g, ' ')
+    // A message can have ' · ' in it, so the whole text is tried first.
+    const whole = one(flat)
+    if (whole !== null) return String(text).replace(core, () => whole)
+    const parts = flat.split(' · ')
     const done = parts.map((part) => one(part))
     if (done.every((part) => part === null)) return null
     const translated = done.map((part, i) => part ?? parts[i]).join(' · ')
-    return String(text).replace(core, translated)
+    return String(text).replace(core, () => translated)
   }
 }
 

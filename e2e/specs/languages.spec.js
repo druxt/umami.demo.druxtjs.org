@@ -161,13 +161,14 @@ test.describe('switching in place', () => {
     expect(before).toBeGreaterThan(200)
 
     // Every frame from the click until the Spanish page is in: is the
-    // recipe's title on screen?
+    // recipe's title on screen? The probe runs until the test stops it.
     await page.evaluate(() => {
       window.__frames = []
+      window.__stop = false
       const probe = () => {
         const h1 = document.querySelector('h1')
         window.__frames.push(!!(h1 && h1.innerText.trim()))
-        if (window.__frames.length < 240) requestAnimationFrame(probe)
+        if (!window.__stop) requestAnimationFrame(probe)
       }
       requestAnimationFrame(probe)
     })
@@ -180,9 +181,16 @@ test.describe('switching in place', () => {
     await page.waitForURL(/\/es\/recipes\/crema-catalana$/)
     await expect(page.locator('h1').first()).toContainText('Crema catalana')
     await expect(page.locator('html')).toHaveAttribute('lang', 'es')
+    // The switch has let go of the page once the body's held height is gone.
+    await expect
+      .poll(() => page.evaluate(() => document.body.style.minHeight))
+      .toBe('')
     await page.waitForTimeout(500)
 
-    const frames = await page.evaluate(() => window.__frames)
+    const frames = await page.evaluate(() => {
+      window.__stop = true
+      return window.__frames
+    })
     expect(frames.length).toBeGreaterThan(10)
     expect(frames.filter((shown) => !shown)).toHaveLength(0)
     const after = await page.evaluate(() => window.scrollY)
@@ -225,9 +233,7 @@ test.describe('switching while editing', () => {
     const click = (code) =>
       page.evaluate(
         (c) =>
-          document
-            .querySelector(`.masthead__lang a[hreflang="${c}"]`)
-            .click(),
+          document.querySelector(`.masthead__lang a[hreflang="${c}"]`).click(),
         code,
       )
     // Spanish, and straight back while the Spanish form is still building.
@@ -254,13 +260,13 @@ test.describe('switching while editing', () => {
     // shows (the new one or the still copy of the old), and the scroll.
     await page.evaluate(() => {
       window.__frames = []
-      const t0 = performance.now()
+      window.__stop = false
       const tick = () => {
         window.__frames.push({
           form: !!document.querySelector('.edit-form, .edit-form-still'),
           y: Math.round(window.scrollY),
         })
-        if (performance.now() - t0 < 2500) requestAnimationFrame(tick)
+        if (!window.__stop) requestAnimationFrame(tick)
       }
       requestAnimationFrame(tick)
     })
@@ -270,8 +276,22 @@ test.describe('switching while editing', () => {
       document.querySelector('.masthead__lang a[hreflang="es"]').click(),
     )
     await page.waitForURL(/\/es\/recipes\/crema-catalana#edit$/)
-    await page.waitForTimeout(2700)
-    const frames = await page.evaluate(() => window.__frames)
+    // The switch lets go once the new form is built: the still copy and the
+    // body's held height go together.
+    await expect
+      .poll(() =>
+        page.evaluate(
+          () =>
+            !document.querySelector('.edit-form-still') &&
+            document.body.style.minHeight === '',
+        ),
+      )
+      .toBe(true)
+    await page.waitForTimeout(500)
+    const frames = await page.evaluate(() => {
+      window.__stop = true
+      return window.__frames
+    })
     expect(frames.filter((f) => !f.form)).toEqual([])
     expect(frames.filter((f) => Math.abs(f.y - 600) > 40)).toEqual([])
   })

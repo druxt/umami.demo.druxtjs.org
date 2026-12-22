@@ -16,7 +16,7 @@
 
     <!-- Each list item becomes a numbered step, marked against the step it
          replaced; a removed step stands unnumbered where it was. -->
-    <ol v-if="list" class="method-steps">
+    <ol v-if="list" :key="`steps-${babelShowing}`" class="method-steps">
       <li
         v-for="(row, key) of steps"
         :key="key"
@@ -47,7 +47,8 @@
     <!-- eslint-disable vue/no-v-html -->
     <div
       v-else-if="!list"
-      v-diff="textDiff(schema.id)"
+      :key="`prose-${babelShowing}`"
+      v-diff="babelDiff(schema.id)"
       class="method-prose"
       v-html="items[0].processed"
     />
@@ -80,7 +81,7 @@ export default {
     },
     steps() {
       let n = 0
-      const diff = this.textDiff(this.schema.id)
+      const diff = this.babelDiff(this.schema.id)
       // The prose around the list is not a step: its unchanged lines leave
       // the comparison, or each would read as a removed step.
       const around = new Set(

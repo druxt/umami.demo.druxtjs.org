@@ -12,7 +12,7 @@
     <slot v-if="$scopedSlots['label-inline']" name="label-inline" />
 
     <!-- Items: each row marked against the line it replaced. -->
-    <b-list-group>
+    <b-list-group :key="babelShowing">
       <b-list-group-item
         v-for="(row, key) of rows"
         :key="key"
@@ -38,7 +38,7 @@ export default {
   mixins: [draftDiffable, DruxtFieldMixin, babelField],
   computed: {
     rows() {
-      return listRows(this.textDiff(this.schema.id), this.items)
+      return listRows(this.babelDiff(this.schema.id), this.items)
     },
   },
 }

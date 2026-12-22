@@ -118,6 +118,15 @@ export const babelEntity = {
       return value === undefined ? attributes[field] : value
     },
 
+    /**
+     * A field's draft changes, while it shows its own language. A draft is
+     * in the page's language, so it marks nothing on a translation.
+     */
+    babelDiff(field) {
+      if (this.babelShows(field) || !this.fieldDiff) return null
+      return this.fieldDiff(field)
+    },
+
     /** A field's label from Drupal, in the other language while it shows. */
     babelLabel(field, fallback) {
       if (!this.babelShows(field)) return fallback
@@ -184,6 +193,15 @@ export const babelField = {
       return this.$store.getters['babel/isMissing'](type, id)
     },
 
+    /**
+     * Which language the field shows, as a key: an element marked with
+     * v-diff is built again when the language changes, rather than have the
+     * directive put back the other language's markup.
+     */
+    babelShowing() {
+      return this.babelActive && !this.babelMissing ? 'other' : 'own'
+    },
+
     babelModel() {
       if (!this.babelActive || this.babelMissing) return this.model
       const { type, id } = this.babelOwner
@@ -228,6 +246,19 @@ export const babelField = {
         }))
       }
       return Array.isArray(model) ? [...model] : [model]
+    },
+  },
+
+  methods: {
+    /**
+     * The field's draft changes, while it shows its own language. A draft
+     * is in the page's language, so it marks nothing on a translation.
+     */
+    babelDiff(name) {
+      if (this.babelShowing === 'other' || !this.textDiff) {
+        return null
+      }
+      return this.textDiff(name)
     },
   },
 

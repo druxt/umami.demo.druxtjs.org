@@ -11,9 +11,21 @@
       <b-container class="term-head__inner">
         <DruxtBreadcrumb />
         <span class="term-head__kicker">{{ $t('term.collection') }}</span>
-        <h1 class="term-head__title">{{ entity.attributes.name }}</h1>
-        <!-- eslint-disable-next-line vue/no-v-html -->
-        <div v-if="description" class="term-head__blurb" v-html="description" />
+        <h1
+          class="term-head__title"
+          v-bind="babelSection('name')"
+          v-text="babelText('name')"
+        />
+        <!-- The description is a section of its own: the Babelfish turns
+             over its markup whole, which no single text node in it holds. -->
+        <!-- eslint-disable vue/no-v-html -->
+        <div
+          v-if="description"
+          class="term-head__blurb"
+          v-bind="babelSection('description')"
+          v-html="description"
+        />
+        <!-- eslint-enable vue/no-v-html -->
         <span class="term-head__count">{{ count }}</span>
       </b-container>
     </div>
@@ -83,8 +95,12 @@ export default {
       return ((route.entity || {}).uuid || null) === this.entity.id
     },
 
-    description: ({ entity }) =>
-      ((entity.attributes || {}).description || {}).processed || '',
+    /** The description in the language showing for it, else the term's. */
+    description() {
+      const own = ((this.entity.attributes || {}).description || {}).processed
+      const shown = (this.babelText('description') || {}).processed
+      return shown || own || ''
+    },
 
     /** "18 recipes and 4 articles", as the count line under the name. */
     count() {

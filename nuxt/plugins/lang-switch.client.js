@@ -47,7 +47,9 @@ const stillOf = (form) => {
     if (!source) return
     if (field.type === 'checkbox' || field.type === 'radio') {
       field.checked = source.checked
-    } else {
+    } else if (field.type !== 'file') {
+      // A file input throws on any value but an empty one, and the copy of
+      // the markup leaves it empty already.
       field.value = source.value
     }
   })
@@ -135,7 +137,11 @@ export default ({ app, store }) => {
 
   app.router.afterEach(async (to) => {
     const mine = hold
-    if (!mine || mine.path !== to.path) return
+    if (!mine) return
+    // Another navigation finished while the switch fetched. The switch
+    // will not finish now, so its hold goes. A cancelled navigation never
+    // reaches onError.
+    if (mine.path !== to.path) return letGo(mine)
     await app.router.app.$nextTick()
     await frame()
     await frame()

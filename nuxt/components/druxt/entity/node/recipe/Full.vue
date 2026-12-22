@@ -17,7 +17,8 @@
       <b-container class="node-head recipe-hero__head">
         <DruxtBreadcrumb />
         <h1
-          v-diff="fieldDiff('title')"
+          :key="babelText('title')"
+          v-diff="babelDiff('title')"
           class="node-head__title"
           v-bind="babelSection('title')"
           v-text="babelText('title')"

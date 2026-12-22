@@ -28,7 +28,8 @@
         </span>
 
         <h1
-          v-diff="fieldDiff('title')"
+          :key="babelText('title')"
+          v-diff="babelDiff('title')"
           class="article-page__title"
           v-bind="babelSection('title')"
           v-text="babelText('title')"

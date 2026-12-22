@@ -31,11 +31,18 @@ export default {
   computed: {
     on: ({ $store }) => $store.state.babel.on,
 
-    /** The other language's name, once a section shows in it. */
+    /**
+     * The other language's name, once a section shows in it, and that some
+     * of it is missing, which the button shows only as a dot.
+     */
     announcement() {
-      const { on, hover, marked, other } = this.$store.state.babel
-      if (!on || (!hover && !Object.keys(marked).length)) return ''
-      return this.$t('babel.showing', { lang: this.$t(`lang.${other}`) })
+      const { on, hover, marked, other, status } = this.$store.state.babel
+      if (!on) return ''
+      const lang = this.$t(`lang.${other}`)
+      if (hover || Object.keys(marked).length) {
+        return this.$t('babel.showing', { lang })
+      }
+      return status === 'partial' ? this.$t('babel.partial', { lang }) : ''
     },
   },
 

@@ -141,3 +141,30 @@ test('a template line break between parts is only a space', () => {
     '\n  Artículo · 2 min de lectura\n'
   )
 })
+
+test('a plural message matches the alternative that rendered', () => {
+  const tr = stringMap(
+    { cards: '{n} card | {n} cards', results: 'result | results' },
+    { cards: '{n} carta | {n} cartas', results: 'resultado | resultados' }
+  )
+  assert.equal(tr('3 cards'), '3 cartas')
+  assert.equal(tr('1 card'), '1 carta')
+  assert.equal(tr('results'), 'resultados')
+})
+
+test('a message with a separator in it matches as a whole', () => {
+  const tr = stringMap(
+    { turn: 'Round {round} of {rounds} · turn {turn}' },
+    { turn: 'Ronda {round} de {rounds} · turno {turn}' }
+  )
+  assert.equal(tr('Round 1 of 3 · turn 2'), 'Ronda 1 de 3 · turno 2')
+})
+
+test('a dollar sign in a value or a translation is kept as written', () => {
+  const tr = stringMap(
+    { price: 'Costs {name}', cheap: 'Under $5' },
+    { price: 'Cuesta {name}', cheap: 'Menos de $$5' }
+  )
+  assert.equal(tr('Costs $$1'), 'Cuesta $$1')
+  assert.equal(tr('Under $5'), 'Menos de $$5')
+})

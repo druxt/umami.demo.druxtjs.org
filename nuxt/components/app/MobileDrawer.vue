@@ -93,7 +93,7 @@
 <script>
 import { BIconX } from 'bootstrap-vue'
 import { demoMixin } from '~/utils/demo'
-import { langcodeOf } from '~/utils/lang'
+import { languageSwitch } from '~/utils/lang'
 
 export default {
   components: { BIconX },
@@ -109,12 +109,13 @@ export default {
 
   watch: {
     /**
-     * A link in the drawer opens a new page, which starts at the top. A
-     * language switch is the same page, so the reader goes back to where
-     * they were when the drawer closes.
+     * A link in the drawer opens a new page, which starts at the top, even
+     * one in another language, such as the brand's link home. A language
+     * switch is the same page, so the reader goes back to where they were
+     * when the drawer closes.
      */
-    '$route.path'(to, from) {
-      if (langcodeOf(to) === langcodeOf(from)) this.scrollY = 0
+    '$route.path'(to) {
+      if (languageSwitch.switched !== to) this.scrollY = 0
     },
   },
 

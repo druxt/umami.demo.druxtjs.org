@@ -56,12 +56,16 @@ export async function translatedPaths({ $druxt, $route, $store }) {
  */
 export const languageSwitch = {
   path: null,
+  // The last navigation's path when it was a switch, else null, for what
+  // reads it after `take()`, such as the drawer's route watcher.
+  switched: null,
   set(path) {
     this.path = path
   },
   take(path) {
     const hit = this.path === path
     this.path = null
+    this.switched = hit ? path : null
     return hit
   },
 }
