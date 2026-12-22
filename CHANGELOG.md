@@ -51,6 +51,7 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Changed
 
+- Drupal 11.5: `drupal/core-recommended` 11.5.1, up from 11.4.13.
 - The backend moves to Drupal 11, and runs without Docker for development
   and CI.
 - Drupal 11.4.8 and `drupal/druxt` 1.3.1.
@@ -117,6 +118,11 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Security
 
+- Drupal core 11.5.1 fixes core's advisory of 26 November 2026 on a site
+  takeover through the installer, which 11.4.13 was still open to.
+- JSON:API Resources 1.10.0 for SA-CONTRIB-2026-0417, a critical information
+  disclosure, with composer/installers 2.4.0, vlucas/phpdotenv 5.8.1 and
+  lcobucci/jwt 5.6.2 for their own advisories.
 - PHP is 8.3.37, through Lagoon's 26.11.4 images for PHP, the CLI and nginx.
   It fixes PHP's advisories of 19 November 2026, among them
   [CVE-2026-129289](https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6)
