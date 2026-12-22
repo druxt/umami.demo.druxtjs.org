@@ -179,7 +179,7 @@ export const actions = {
     await Promise.all([
       dispatch(
         'druxt/getResource',
-        { type, id: uuid, prefix: `/${langcode}` },
+        { type, id: uuid, prefix: langcode },
         { root: true }
       ),
       edit &&
@@ -222,8 +222,9 @@ export const actions = {
       }
     }
 
-    const prefix = `/${other}`
-    const ownPrefix = `/${langcodeOf(route.path)}`
+    // Druxt keys the store by langcode, and maps it to the URL prefix.
+    const prefix = other
+    const ownPrefix = langcodeOf(route.path)
     const tasks = []
     for (const { type, id, mode } of Object.values(wanted)) {
       const key = keyOf(type, id)
