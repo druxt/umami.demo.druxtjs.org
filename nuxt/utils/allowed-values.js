@@ -47,7 +47,9 @@ export default {
         // JSON:API serves the values keyed by value; a list of pairs is the
         // config's own shape, kept in case a site serves that instead.
         this.allowedLabels = Array.isArray(allowed)
-          ? Object.fromEntries(allowed.map(({ value, label }) => [value, label]))
+          ? Object.fromEntries(
+              allowed.map(({ value, label }) => [value, label])
+            )
           : allowed
       } catch (e) {
         this.allowedLabels = {}

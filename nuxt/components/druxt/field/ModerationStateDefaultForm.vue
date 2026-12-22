@@ -23,7 +23,9 @@ export default {
     state({ value }) {
       const v = String(single(value) || 'draft')
       const key = `form.states.${v}`
-      return this.$te(key) ? this.$t(key) : v.charAt(0).toUpperCase() + v.slice(1)
+      return this.$te(key)
+        ? this.$t(key)
+        : v.charAt(0).toUpperCase() + v.slice(1)
     },
   },
 }
