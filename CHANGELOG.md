@@ -118,6 +118,13 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Security
 
+- Twig 3.32.1 for its advisories of 21 December 2026: a sandbox bypass
+  ([CVE-2026-156287](https://symfony.com/cve-2026-156287), high), a sandbox
+  `__toString()` policy bypass
+  ([CVE-2026-156288](https://symfony.com/cve-2026-156288)), and macros and
+  embed blocks that ignore an enclosing `autoescape` tag
+  ([CVE-2026-156285](https://symfony.com/cve-2026-156285),
+  [CVE-2026-156286](https://symfony.com/cve-2026-156286)).
 - Drupal core 11.5.1 fixes core's advisory of 26 November 2026 on a site
   takeover through the installer, which 11.4.13 was still open to.
 - JSON:API Resources 1.10.0 for SA-CONTRIB-2026-0417, a critical information
