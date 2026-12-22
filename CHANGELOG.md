@@ -9,6 +9,29 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Added
 
+- The Babelfish, beside the language switch, shows any part of a page in
+  the other language without leaving it. With the fish on, the part under
+  the pointer turns into Spanish, or English on a Spanish page, and back
+  again when the pointer moves on, while links still work. On a phone a tap
+  turns a part over, one at a time, and a second tap turns it back, or, on a
+  link, follows it. It reaches Drupal's content, its field labels, tag names, menus,
+  views and search results, and the site's own text, sentences with code in them included, and the search field, each
+  outlined in its own colour, and keeps a banner at its height. A part
+  Drupal has no translation for says so. Escape turns the fish off.
+- Changing language keeps the reader's place. The page in the new language
+  replaces the old one where it stands, with no blank page between them and
+  no jump to the top, because its content is fetched before the address
+  changes. An editor keeps the edit form open, and a visitor who switches
+  from the menu keeps the menu open. The form in the new language builds
+  under a still picture of the one it replaces, so the form never blinks
+  out and the page stays where the editor was.
+- The language switch shows each language with a flag for where the
+  visitor is, found in the browser: the clock's time zone first, so a
+  browser in Sydney set to American English still sees Australia's flag
+  beside English, then the browser's own languages. One that names no
+  country sees the United Kingdom's. The switch is in the masthead from tablet width up,
+  so changing language no longer means opening the menu. Windows, whose
+  emoji font draws a flag as two letters, gets a drawn flag instead.
 - The demo resets itself to its fresh content every day at 16:00 UTC, and
   the same reset can be run on demand as a Lagoon task. One reset runs at a
   time, whether the route, the cron or the task starts it.
@@ -90,6 +113,9 @@ The demo is a site without releases, so changes are grouped by date.
   error shows under one of them.
 - The recipe category's choices show in the edit form, in either language.
   They were missing, so the form showed the label with nothing under it.
+- Changing language with the edit form open no longer leaves a draft of
+  one language's text under the other. The form opens fresh in the new
+  language, and the page's copy of the entity stays in its own language.
 - A navigation while the language switch is still finding the page's
   translations leaves links to the page that is showing, not the one before.
 - Save counts only the fields an editor changed. A formatted text's

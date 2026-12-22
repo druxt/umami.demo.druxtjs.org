@@ -1,4 +1,16 @@
 export default {
+  babel: {
+    toggle: 'Babelfish: translate what you point at',
+    pill: 'Babelfish on, tap to translate',
+    off: 'Turn off',
+    missing: 'No {lang} version',
+    showing: 'Showing {lang}',
+    partial: 'Some of the {lang} version could not be loaded',
+  },
+  lang: {
+    en: 'English',
+    es: 'Spanish',
+  },
   site: {
     name: 'Umami',
     tagline: 'Food magazine',

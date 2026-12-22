@@ -50,6 +50,27 @@ export async function translatedPaths({ $druxt, $route, $store }) {
 }
 
 /**
+ * The navigation a language switch started, so the router can treat it as
+ * the same page in another language: fill the store first, keep the
+ * scroll position. `take()` answers once, for the navigation it names.
+ */
+export const languageSwitch = {
+  path: null,
+  // The last navigation's path when it was a switch, else null, for the
+  // drawer's route watcher. The router's afterEach sets it, before the
+  // watcher runs: scrollBehavior, and so `take()`, comes a tick later.
+  switched: null,
+  set(path) {
+    this.path = path
+  },
+  take(path) {
+    const hit = this.path === path
+    this.path = null
+    return hit
+  },
+}
+
+/**
  * A language switch: `current`, and `path(code)` for each language's
  * version of the page, fetched on the server so the generated page carries
  * the right links. Set `fetchKey` on the component, so hydration finds them.
@@ -80,8 +101,13 @@ export const langSwitchMixin = {
   },
 
   methods: {
+    /**
+     * The page in another language, on the same tab: `#edit` stays, so an
+     * editor switching language keeps the form open.
+     */
     path(code) {
-      return this.langPaths[code] || switchPath(this.$route.path, code)
+      const path = this.langPaths[code] || switchPath(this.$route.path, code)
+      return path + (this.$route.hash || '')
     },
   },
 }

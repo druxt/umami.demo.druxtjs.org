@@ -121,8 +121,13 @@ export default ({ store }, inject) => {
     if (shown) refresh(type, id, shown, langcode)
   }
 
-  /** The store mirrors the form: `model` is what the entity is now. */
-  const mirror = (model) => {
+  /**
+   * The store mirrors the form: `model` is what the entity is now, in
+   * `langcode`, the form's language. A form's model can lack the langcode
+   * attribute, and without the form's own word it would land on the
+   * default language's copy.
+   */
+  const mirror = (model, langcode = langOf(model)) => {
     if (!model || !model.type || !model.id) return
     const byPrefix =
       ((store.state.druxt || {}).resources || {})[model.type] || {}
@@ -135,7 +140,6 @@ export default ({ store }, inject) => {
       relationships: model.relationships || {},
     })
     const copy = () => JSON.parse(shown)
-    const langcode = langOf(model)
     applying = true
     try {
       for (const [prefix, doc] of Object.entries(byPrefix[model.id] || {})) {

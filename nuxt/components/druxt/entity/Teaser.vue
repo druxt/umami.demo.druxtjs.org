@@ -21,10 +21,14 @@
 <script>
 import { DruxtEntityMixin } from 'druxt-entity'
 import { mapActions } from 'vuex'
+import { babelEntity } from '~/mixins/babel'
 import { langMixin } from '~/utils/lang'
 
 export default {
-  mixins: [langMixin, DruxtEntityMixin],
+  mixins: [langMixin, DruxtEntityMixin, babelEntity],
+
+  // The category, whose name is the card's kicker.
+  babelRelationships: ['field_recipe_category'],
 
   data: () => ({
     category: null,

@@ -1,4 +1,16 @@
 export default {
+  babel: {
+    toggle: 'Babelfish: traduce lo que señalas',
+    pill: 'Babelfish activado, toca para traducir',
+    off: 'Desactivar',
+    missing: 'No hay versión en {lang}',
+    showing: 'Mostrando {lang}',
+    partial: 'Parte de la versión en {lang} no se pudo cargar',
+  },
+  lang: {
+    en: 'inglés',
+    es: 'español',
+  },
   site: {
     name: 'Umami',
     tagline: 'Revista de cocina',

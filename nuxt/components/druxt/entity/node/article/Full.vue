@@ -28,9 +28,11 @@
         </span>
 
         <h1
-          v-diff="fieldDiff('title')"
+          :key="babelText('title')"
+          v-diff="babelDiff('title')"
           class="article-page__title"
-          v-text="entity.attributes.title"
+          v-bind="babelSection('title')"
+          v-text="babelText('title')"
         />
 
         <p class="article-page__byline">
@@ -86,10 +88,11 @@
 <script>
 import { diffable } from '@druxt-contrib/diff'
 import { DruxtEntityMixin } from 'druxt-entity'
+import { babelEntity } from '~/mixins/babel'
 import { langMixin } from '~/utils/lang'
 
 export default {
-  mixins: [langMixin, DruxtEntityMixin, diffable],
+  mixins: [langMixin, DruxtEntityMixin, diffable, babelEntity],
 
   computed: {
     /** This entity as the draft helpers name it. */
