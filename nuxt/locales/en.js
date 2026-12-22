@@ -267,6 +267,15 @@ export default {
     tagsHint:
       'Type to search the vocabulary; Enter adds the first match, or creates the tag.',
     createTag: 'Create “{name}”',
+    addTag: 'Add {thing}',
+    removeThing: 'Remove {name}',
+    createFailed:
+      '“{name}” could not be created. Sign in with an account that may add {things}.',
+    states: {
+      draft: 'Draft',
+      published: 'Published',
+      archived: 'Archived',
+    },
     stepsHint: 'Each step becomes a numbered step on the page.',
     needsAttention: '{n} field needs attention. | {n} fields need attention.',
     saveFailed: 'The save did not go through.',

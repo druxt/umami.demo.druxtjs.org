@@ -39,7 +39,7 @@
 </template>
 
 <script>
-import { withoutDraft } from '~/utils/edit-drafts'
+import { withoutComputed, withoutDraft } from '~/utils/edit-drafts'
 
 /**
  * Save counts the fields that differ from the entity as Drupal holds it, and
@@ -74,7 +74,10 @@ export default {
           ...Object.keys(before),
           ...Object.keys(now),
         ])) {
-          if (JSON.stringify(before[key]) !== JSON.stringify(now[key])) count++
+          // Not what Drupal computes, such as a text's `processed`: the
+          // drafts mirror writes it into the store, which the form reads.
+          const then = JSON.stringify(withoutComputed(before[key]))
+          if (then !== JSON.stringify(withoutComputed(now[key]))) count++
         }
       }
       return count

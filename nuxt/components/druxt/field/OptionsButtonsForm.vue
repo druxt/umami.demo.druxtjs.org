@@ -9,7 +9,7 @@
          point at, the chosen ones filled. -->
     <div class="edit-segments" role="group" :aria-label="label">
       <span v-if="$fetchState.pending" class="edit-field__description">
-        Loading…
+        {{ $t('note.loading') }}
       </span>
       <template v-else>
         <button
@@ -21,7 +21,7 @@
           type="button"
           @click="pick(o)"
         >
-          {{ o.label }}
+          {{ allowedLabel(o) }}
         </button>
       </template>
     </div>
@@ -29,6 +29,7 @@
 </template>
 
 <script>
+import allowedValues from '~/utils/allowed-values'
 import formField from '~/utils/form-field'
 import {
   allowedOptions,
@@ -39,7 +40,7 @@ import {
 } from '~/utils/form-widgets'
 
 export default {
-  mixins: [formField],
+  mixins: [formField, allowedValues],
 
   data: () => ({ entities: [] }),
 
@@ -53,6 +54,7 @@ export default {
         this.$store
           .dispatch('druxt/getCollection', {
             type,
+            prefix: this.prefix,
             query: { [`fields[${type}]`]: 'name', sort: 'name' },
           })
           .catch(() => null)
@@ -62,6 +64,10 @@ export default {
   },
 
   computed: {
+    /** What the fetch asks for: the terms of each target, in the language. */
+    wanted: ({ relationship, prefix, schema }) =>
+      [relationship, prefix, ...referenceTypes(schema)].join('|'),
+
     options: ({ entities, schema }) =>
       entities.length ? entityOptions(entities) : allowedOptions(schema),
 
@@ -69,6 +75,26 @@ export default {
       relationship
         ? referenceItems(value).map((o) => o.id)
         : [].concat(value == null ? [] : value).map(String),
+  },
+
+  watch: {
+    /**
+     * On a static page the field's schema and props reach the widget after
+     * it exists, so its first fetch can find nothing to ask for. It runs
+     * again whenever what it asks for changes, a language switch included.
+     */
+    wanted(now, before) {
+      if (now !== before && this.relationship) this.$fetch()
+    },
+  },
+
+  /**
+   * A static page can restore this widget's fetch from its payload, where
+   * the terms were saved before the field said it was a reference; a
+   * widget with none asks again once it is on the page.
+   */
+  mounted() {
+    if (this.relationship && !this.entities.length) this.$fetch()
   },
 
   methods: {

@@ -58,6 +58,13 @@ The demo is a site without releases, so changes are grouped by date.
 - Druxt 0.25.0 from the npm `dev` channel, in place of the older dev
   snapshot, with axios 0.34. The language prefix and block content patches
   are upstream.
+- Druxt 0.26.0, the release, with each package pinned to its exact version.
+  Field labels and descriptions are in the page's language, from Drupal's
+  translated field settings, and the language patches for entities and views
+  are upstream. A generate reuses Drupal's responses for as long as their
+  `Cache-Control` allows. druxt-entity 0.30.0 keeps a field's fetch key apart
+  for each display, so an edit form opened on a generated page fetches its
+  own widgets, and no druxt patch is left.
 - druxt-auth 0.5.0 from npm, with a patch adding its unreleased static-server
   middleware, in place of the vendored copy.
 - Every axios in the site is 0.34, including the copies `@nuxtjs/axios` and
@@ -72,6 +79,20 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Fixed
 
+- The Spanish edit form is Spanish throughout. Its add buttons, tag field
+  and tag names, the difficulty's choices and the moderation state read in
+  Spanish, where they read in English before. The difficulty's choices
+  come from Drupal's translation of the field, and "Difícil" is spelt
+  right in it.
+- The recipe's times, servings and difficulty stay on one line in the edit
+  form when a label wraps, as "Tiempo de preparación" does in Spanish, or an
+  error shows under one of them.
+- The recipe category's choices show in the edit form, in either language.
+  They were missing, so the form showed the label with nothing under it.
+- A navigation while the language switch is still finding the page's
+  translations leaves links to the page that is showing, not the one before.
+- Save counts only the fields an editor changed. A formatted text's
+  `processed` HTML, which Drupal computes, no longer counts as an edit.
 - On the live domain, Umami Go, live updates and presence connect again. The
   domain's CDN does not pass WebSockets, so production opens its socket on its
   own Lagoon route, named in the runtime config as `socketsOrigin`.

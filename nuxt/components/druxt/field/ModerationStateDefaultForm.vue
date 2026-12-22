@@ -19,9 +19,13 @@ export default {
   mixins: [formField],
 
   computed: {
-    state: ({ value }) => {
+    /** The state's name in the page's language, as Drupal's workflow has it. */
+    state({ value }) {
       const v = String(single(value) || 'draft')
-      return v.charAt(0).toUpperCase() + v.slice(1)
+      const key = `form.states.${v}`
+      return this.$te(key)
+        ? this.$t(key)
+        : v.charAt(0).toUpperCase() + v.slice(1)
     },
   },
 }

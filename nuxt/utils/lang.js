@@ -58,7 +58,15 @@ export const langSwitchMixin = {
   data: () => ({ langPaths: {} }),
 
   async fetch() {
-    this.langPaths = await translatedPaths(this)
+    // Nuxt's $fetch hands back a running fetch, so a navigation while one is
+    // pending doesn't start another. Ask again until the links are for the
+    // page that is showing.
+    let path, paths
+    do {
+      path = this.$route.path
+      paths = await translatedPaths(this)
+    } while (this.$route.path !== path)
+    this.langPaths = paths
   },
 
   computed: {

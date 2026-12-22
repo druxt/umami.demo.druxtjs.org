@@ -386,6 +386,23 @@ function druxt_umami_install() {
     'drush_purge_invalidate',
     'lateruntime',
   ]);
+
+  // demo_umami's Spanish override of the difficulty field spells "Difícil"
+  // as "Díficil", and the Spanish edit form shows Drupal's labels as they
+  // are. config/sync carries the correction, but a fresh install never
+  // imports it.
+  $difficulty = \Drupal::languageManager()
+    ->getLanguageConfigOverride('es', 'field.storage.node.field_difficulty');
+  $allowed = $difficulty->get('settings.allowed_values') ?? [];
+  foreach ($allowed as &$value) {
+    if (($value['label'] ?? '') === 'Díficil') {
+      $value['label'] = 'Difícil';
+    }
+  }
+  unset($value);
+  if ($allowed) {
+    $difficulty->set('settings.allowed_values', $allowed)->save();
+  }
 }
 
 /**

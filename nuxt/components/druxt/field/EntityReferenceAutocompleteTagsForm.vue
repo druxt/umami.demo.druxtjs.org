@@ -16,7 +16,7 @@
         <button
           class="edit-chips__remove"
           type="button"
-          :aria-label="`Remove ${names[item.id] || 'tag'}`"
+          :aria-label="$t('form.removeThing', { name: names[item.id] || noun })"
           @click="remove(item.id)"
         >
           ×
@@ -27,7 +27,7 @@
         v-model="query"
         autocomplete="off"
         class="edit-chips__input"
-        :placeholder="`Add ${noun}`"
+        :placeholder="$t('form.addTag', { thing: noun })"
         type="text"
         @input="search"
         @keydown.backspace="backspace"
@@ -87,6 +87,12 @@ export default {
   },
 
   watch: {
+    /** A language switch keeps the widget: its names are fetched again. */
+    lang() {
+      this.names = {}
+      this.loadNames()
+    },
+
     /** The form hands the value over after the widget exists on a static
         page, so the names load whenever the items change. */
     items: {
@@ -108,6 +114,7 @@ export default {
             .dispatch('druxt/getResource', {
               type: ref.type,
               id: ref.id,
+              prefix: this.prefix,
               query: { [`fields[${ref.type}]`]: 'name' },
             })
             .then(
@@ -186,9 +193,10 @@ export default {
         if (!term || !term.id) throw new Error('not created')
         this.add(term)
       } catch (e) {
-        this.createError = `“${this.query.trim()}” could not be created. Sign in with an account that may add ${
-          this.noun
-        }s.`
+        this.createError = this.$t('form.createFailed', {
+          name: this.query.trim(),
+          things: this.label.toLowerCase(),
+        })
       }
     },
   },
