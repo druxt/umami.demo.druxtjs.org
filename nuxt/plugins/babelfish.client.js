@@ -90,9 +90,10 @@ export default ({ app, store }) => {
       else if (node.nodeType === 3) runs[runs.length - 1].push(node)
     }
     const from = langcodeOf(app.router.currentRoute.path)
-    const answer = templates(from, babel().other)(
-      runs.map((run) => run.map((node) => node.nodeValue).join(''))
-    )
+    const answer = templates(
+      from,
+      babel().other
+    )(runs.map((run) => run.map((node) => node.nodeValue).join('')))
     // A gap with no text node has nowhere to put its text.
     if (!answer || runs.some((run, i) => !run.length && answer[i].trim())) {
       return null
@@ -108,7 +109,8 @@ export default ({ app, store }) => {
       const theirs = textsOf(other.attributes)
       const mine = textsOf((own[key] || {}).attributes)
       for (const [field, text] of Object.entries(mine)) {
-        if (theirs[field] && theirs[field] !== text) out.set(text, theirs[field])
+        if (theirs[field] && theirs[field] !== text)
+          out.set(text, theirs[field])
       }
     }
     return out
@@ -293,7 +295,8 @@ export default ({ app, store }) => {
   )
 
   document.addEventListener('keydown', (event) => {
-    if (event.key === 'Escape' && babel().on) store.dispatch('babel/toggle', false)
+    if (event.key === 'Escape' && babel().on)
+      store.dispatch('babel/toggle', false)
   })
 
   // The cursor and the status, on the document, for the styles and the tests.

@@ -111,7 +111,10 @@ export const babelEntity = {
     babelText(field) {
       const { type, id, attributes = {} } = this.entity || {}
       if (!this.babelShows(field)) return attributes[field]
-      const value = fieldOf(this.$store.getters['babel/entity'](type, id), field)
+      const value = fieldOf(
+        this.$store.getters['babel/entity'](type, id),
+        field
+      )
       return value === undefined ? attributes[field] : value
     },
 
@@ -119,7 +122,9 @@ export const babelEntity = {
     babelLabel(field, fallback) {
       if (!this.babelShows(field)) return fallback
       const { type } = this.entity || {}
-      return this.$store.getters['babel/label'](type, this.mode, field) || fallback
+      return (
+        this.$store.getters['babel/label'](type, this.mode, field) || fallback
+      )
     },
 
     /** One of the site's strings, in the language showing for a field. */
@@ -160,7 +165,9 @@ export const babelField = {
     },
 
     babelId: ({ babelOwner, schema }) =>
-      babelOwner && schema ? sectionId(babelOwner.type, babelOwner.id, schema.id) : null,
+      babelOwner && schema
+        ? sectionId(babelOwner.type, babelOwner.id, schema.id)
+        : null,
 
     /** Only a field on show is a section: a form's field is for editing. */
     babelIsView: ({ schema }) =>
@@ -180,7 +187,10 @@ export const babelField = {
     babelModel() {
       if (!this.babelActive || this.babelMissing) return this.model
       const { type, id } = this.babelOwner
-      const value = fieldOf(this.$store.getters['babel/entity'](type, id), this.schema.id)
+      const value = fieldOf(
+        this.$store.getters['babel/entity'](type, id),
+        this.schema.id
+      )
       return value === undefined ? this.model : value
     },
 
@@ -188,19 +198,29 @@ export const babelField = {
       const fallback = ((this.schema || {}).label || {}).text
       if (!this.babelActive || this.babelMissing) return fallback
       const { type, mode } = this.babelOwner
-      return this.$store.getters['babel/label'](type, mode, this.schema.id) || fallback
+      return (
+        this.$store.getters['babel/label'](type, mode, this.schema.id) ||
+        fallback
+      )
     },
 
     babelAttrs() {
       if (!this.babelIsView) return {}
-      return sectionAttrs(this, this.babelId, this.babelActive, this.babelMissing)
+      return sectionAttrs(
+        this,
+        this.babelId,
+        this.babelActive,
+        this.babelMissing
+      )
     },
 
     // DruxtFieldMixin's own, reading babelModel in place of model.
     items: ({ babelModel: model, relationship, schema }) => {
       if (typeof model === 'undefined' || model === null) return []
       if (relationship) {
-        const items = Array.isArray(model.data) ? [...model.data] : [{ ...model.data }]
+        const items = Array.isArray(model.data)
+          ? [...model.data]
+          : [{ ...model.data }]
         return items.map((item) => ({
           type: item.type || (item.data || {}).type,
           uuid: item.id || (item.data || {}).id,

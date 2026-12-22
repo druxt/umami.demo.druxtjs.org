@@ -68,7 +68,7 @@ export default {
       const items = menuItems()
       const same = items.find((item) => item && item.id === entity.id)
       const placed = items[ownOrder(entity.id, items).indexOf(entity.id)]
-      return (((same || placed) || {}).attributes || {}).title || own
+      return ((same || placed || {}).attributes || {}).title || own
     }
     return h(
       this.tag,

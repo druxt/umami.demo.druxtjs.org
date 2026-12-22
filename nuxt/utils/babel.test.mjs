@@ -85,12 +85,17 @@ test('a count in a string never matches words in a sentence', () => {
     null
   )
   assert.equal(tr('2 of 5'), '2 de 5')
-  assert.equal(tr('Waiting for Sam Lee to deal'), 'Esperando a que Sam Lee reparta')
+  assert.equal(
+    tr('Waiting for Sam Lee to deal'),
+    'Esperando a que Sam Lee reparta'
+  )
   assert.equal(tr('Waiting for a b c d e f to deal'), null)
 })
 
 test('a config entity is in the language it was asked for', () => {
-  const view = { attributes: { langcode: 'en', dependencies: {}, label: 'Inicio' } }
+  const view = {
+    attributes: { langcode: 'en', dependencies: {}, label: 'Inicio' },
+  }
   assert.equal(isTranslation(view, 'es'), true)
   assert.equal(isTranslation({ attributes: { langcode: 'en' } }, 'es'), false)
 })
@@ -98,7 +103,10 @@ test('a config entity is in the language it was asked for', () => {
 test('a sentence with markup in it turns over as a whole', () => {
   const tr = templateMap(
     { body: '{component} reads the {form} form display.', other: 'Plain' },
-    { body: '{component} lee la presentación del formulario {form}.', other: 'Llano' }
+    {
+      body: '{component} lee la presentación del formulario {form}.',
+      other: 'Llano',
+    }
   )
   // The text around each element, as the page has it.
   assert.deepEqual(tr(['', '  reads the\n  ', ' form display. ']), [
@@ -116,7 +124,10 @@ test('a sentence whose values change places is left as it is', () => {
 })
 
 test('values with only spaces between them are no sentence', () => {
-  const tr = templateMap({ long: '{d} {month} {y}' }, { long: '{d} de {month} de {y}' })
+  const tr = templateMap(
+    { long: '{d} {month} {y}' },
+    { long: '{d} de {month} de {y}' }
+  )
   assert.equal(tr(['', ' ', ' ', '']), null)
 })
 
@@ -125,5 +136,8 @@ test('a template line break between parts is only a space', () => {
     { article: 'Article', readTime: '{n} min read' },
     { article: 'Artículo', readTime: '{n} min de lectura' }
   )
-  assert.equal(tr('\n  Article ·\n  2 min read\n'), '\n  Artículo · 2 min de lectura\n')
+  assert.equal(
+    tr('\n  Article ·\n  2 min read\n'),
+    '\n  Artículo · 2 min de lectura\n'
+  )
 })

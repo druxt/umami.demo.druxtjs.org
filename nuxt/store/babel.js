@@ -103,7 +103,8 @@ export const mutations = {
     const key = keyOf(type, id)
     const held = state.registry[key]
     if (!held) return
-    if (held.count > 1) set(state.registry, key, { ...held, count: held.count - 1 })
+    if (held.count > 1)
+      set(state.registry, key, { ...held, count: held.count - 1 })
     else del(state.registry, key)
   },
 

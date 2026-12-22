@@ -149,7 +149,10 @@ export const templateMap = (from, to) => {
     // Words between the values, or any row of elements would match.
     if (!/\p{L}/u.test(shape)) continue
     if (!byShape.has(shape)) {
-      byShape.set(shape, theirs.filter((part, i) => !(i % 2)))
+      byShape.set(
+        shape,
+        theirs.filter((part, i) => !(i % 2))
+      )
     }
   }
   return (pieces) => {
