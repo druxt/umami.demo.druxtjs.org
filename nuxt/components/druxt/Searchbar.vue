@@ -108,12 +108,15 @@
 import { BIconSearch } from 'bootstrap-vue'
 import lunr from 'lunr'
 import LunrSearch from 'lunr-module/search'
+import { babelRegistry } from '~/mixins/babel'
 import { langcodeOf } from '~/utils/lang'
 
 export default {
   components: { BIconSearch },
 
   extends: LunrSearch,
+
+  mixins: [babelRegistry],
 
   props: {
     /**
@@ -137,6 +140,14 @@ export default {
   }),
 
   computed: {
+    /** The results shown, for the Babelfish to fetch in the other language. */
+    babelEntities() {
+      return (this.shownResults || [])
+        .map((item) => this.searchMeta[item.ref] || {})
+        .filter((meta) => meta.type && meta.uuid)
+        .map(({ type, uuid }) => ({ type, id: uuid }))
+    },
+
     /** Each result's facet values, from the meta the index carries. */
     valuesOf:
       ({ searchMeta }) =>

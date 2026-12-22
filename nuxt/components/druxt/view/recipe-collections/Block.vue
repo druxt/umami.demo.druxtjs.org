@@ -29,10 +29,17 @@
 
 <script>
 import { DruxtViewsViewMixin } from 'druxt-views'
+import { babelRegistry } from '~/mixins/babel'
 import { langMixin } from '~/utils/lang'
 
 export default {
-  mixins: [langMixin, DruxtViewsViewMixin],
+  mixins: [langMixin, DruxtViewsViewMixin, babelRegistry],
+
+  computed: {
+    /** The collections, for the Babelfish to fetch in the other language. */
+    babelEntities: ({ results }) =>
+      (results || []).map(({ type, id }) => ({ type, id })),
+  },
 
   druxt: {
     query: {

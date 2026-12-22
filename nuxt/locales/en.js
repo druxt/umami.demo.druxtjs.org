@@ -1,4 +1,16 @@
 export default {
+  babel: {
+    toggle: 'Babelfish: translate what you point at',
+    pill: 'Babelfish on, tap to translate',
+    off: 'Turn off',
+    missing: 'No {lang} version',
+    showing: 'Showing {lang}',
+    partial: 'Some of the {lang} version could not be loaded',
+  },
+  lang: {
+    en: 'English',
+    es: 'Spanish',
+  },
   site: {
     name: 'Umami',
     tagline: 'Food magazine',
@@ -267,6 +279,15 @@ export default {
     tagsHint:
       'Type to search the vocabulary; Enter adds the first match, or creates the tag.',
     createTag: 'Create “{name}”',
+    addTag: 'Add {thing}',
+    removeThing: 'Remove {name}',
+    createFailed:
+      '“{name}” could not be created. Sign in with an account that may add {things}.',
+    states: {
+      draft: 'Draft',
+      published: 'Published',
+      archived: 'Archived',
+    },
     stepsHint: 'Each step becomes a numbered step on the page.',
     needsAttention: '{n} field needs attention. | {n} fields need attention.',
     saveFailed: 'The save did not go through.',

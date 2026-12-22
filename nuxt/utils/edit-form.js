@@ -9,6 +9,8 @@ export default {
   data: () => ({
     /** The entity as Drupal holds it, captured when the form loads. */
     original: null,
+    /** Which entity and translation `original` is: type, id and langcode. */
+    originalKey: null,
     /** Room for the settings beside the content, rather than below it. */
     wide: false,
   }),
@@ -59,16 +61,37 @@ export default {
     onDiscarded(key) {
       const model = (this.form || {}).model
       if (!model || !this.original) return
-      const langcode = (model.attributes || {}).langcode || 'en'
+      const langcode = this.formLang(model)
       if (key !== `${model.type}:${model.id}:${langcode}`) return
       this.form.model = JSON.parse(JSON.stringify(this.original))
     },
 
+    /**
+     * The language the form edits: its own, as the page's prefix sets it.
+     * The model's langcode attribute only stands in when the form has none,
+     * since a form's model can arrive without it.
+     */
+    formLang(model) {
+      return (
+        (this.form || {}).lang ||
+        ((model || {}).attributes || {}).langcode ||
+        'en'
+      )
+    },
+
     onModel(model) {
       if (!model || !model.id || !this.$drafts) return
-      const langcode = (model.attributes || {}).langcode || 'en'
+      const langcode = this.formLang(model)
+      // Mid-switch the form still holds the last translation's model under
+      // the new language: not an edit, and not what to compare against.
+      const own = (model.attributes || {}).langcode
+      if (own && own !== langcode) return
       const key = `${model.type}:${model.id}:${langcode}`
+      // A language switch keeps the form and hands it the other translation:
+      // that is a new entity to compare against, not an edit of this one.
+      if (this.originalKey !== key) this.original = null
       if (!this.original) {
+        this.originalKey = key
         // The first model is the fetched entity, with any draft already laid
         // over it; the draft's before values give the entity Drupal holds.
         this.original = JSON.parse(
@@ -87,7 +110,7 @@ export default {
       } else if (this.$drafts.draftFor(model.type, model.id, langcode)) {
         this.$store.commit('drafts/clearDraft', key)
       }
-      this.$drafts.mirror(model)
+      this.$drafts.mirror(model, langcode)
     },
 
     /** Saved: what Drupal holds is the model now, and the draft is spent. */
@@ -97,9 +120,7 @@ export default {
       this.original = JSON.parse(JSON.stringify(model))
       this.$store.commit(
         'drafts/clearDraft',
-        `${resource.type}:${resource.id}:${
-          (model.attributes || {}).langcode || 'en'
-        }`
+        `${resource.type}:${resource.id}:${this.formLang(model)}`
       )
     },
   },

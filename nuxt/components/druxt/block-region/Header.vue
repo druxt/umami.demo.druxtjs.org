@@ -40,16 +40,11 @@
 
         <AppAccountLink class="masthead__account" />
 
-        <nav :aria-label="$t('nav.language')" class="masthead__lang">
-          <nuxt-link
-            v-for="code in ['en', 'es']"
-            :key="code"
-            :class="{ 'is-active': code === current }"
-            :to="path(code)"
-          >
-            {{ code.toUpperCase() }}
-          </nuxt-link>
-        </nav>
+        <AppLangSwitch placement="header">
+          <template #fish>
+            <client-only><AppBabelfishButton /></client-only>
+          </template>
+        </AppLangSwitch>
       </div>
     </div>
   </div>
@@ -57,15 +52,9 @@
 
 <script>
 import { BIconSearch } from 'bootstrap-vue'
-import { langSwitchMixin } from '~/utils/lang'
 
 export default {
   components: { BIconSearch },
-
-  // The language links: each one to that language's version of the page.
-  mixins: [langSwitchMixin],
-
-  fetchKey: 'lang-switch-header',
 
   methods: {
     /** Open the drawer on its search field. */

@@ -1,4 +1,16 @@
 export default {
+  babel: {
+    toggle: 'Babelfish: traduce lo que señalas',
+    pill: 'Babelfish activado, toca para traducir',
+    off: 'Desactivar',
+    missing: 'No hay versión en {lang}',
+    showing: 'Mostrando {lang}',
+    partial: 'Parte de la versión en {lang} no se pudo cargar',
+  },
+  lang: {
+    en: 'inglés',
+    es: 'español',
+  },
   site: {
     name: 'Umami',
     tagline: 'Revista de cocina',
@@ -271,6 +283,15 @@ export default {
     tagsHint:
       'Escribe para buscar en el vocabulario; Intro añade la primera coincidencia o crea la etiqueta.',
     createTag: 'Crear «{name}»',
+    addTag: 'Añadir {thing}',
+    removeThing: 'Quitar {name}',
+    createFailed:
+      'No se pudo crear «{name}». Inicia sesión con una cuenta que pueda añadir {things}.',
+    states: {
+      draft: 'Borrador',
+      published: 'Publicado',
+      archived: 'Archivado',
+    },
     stepsHint: 'Cada paso se convierte en un paso numerado en la página.',
     needsAttention:
       '{n} campo necesita atención. | {n} campos necesitan atención.',

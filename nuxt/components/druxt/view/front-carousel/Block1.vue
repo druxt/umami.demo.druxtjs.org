@@ -72,7 +72,7 @@
           >
             &#8594;
           </button>
-          <span class="carousel__count" aria-hidden="true">{{ count }}</span>
+          <span class="carousel__count" aria-hidden="true">{{ position }}</span>
         </div>
       </b-container>
     </div>
@@ -128,7 +128,8 @@ export default {
   },
 
   computed: {
-    count() {
+    // Not `count`: DruxtViewsViewMixin has a prop by that name.
+    position() {
       const pad = (n) => String(n).padStart(2, '0')
       return `${pad(this.active + 1)} / ${pad(this.titles.length)}`
     },

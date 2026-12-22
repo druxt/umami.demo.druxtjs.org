@@ -111,12 +111,22 @@ export default {
   // The editorial theme layer. Requires `sass` + `sass-loader` as devDeps.
   css: ['~/assets/scss/theme.scss'],
 
+  // No wait between pages. Nuxt's default `out-in` takes the old page out a
+  // frame before the new one goes in: with no transition styles to show,
+  // that frame was a blank page, and the browser pulled the scroll position
+  // up to the shortened document. The new page now replaces the old in one
+  // update.
+  pageTransition: { name: 'page', mode: '' },
+
   // Plugins to run before rendering page (https://go.nuxtjs.dev/config-plugins)
   plugins: [
     // First, so it sees every error that follows.
     { src: '~/plugins/error-log.client.js' },
     // The frontend's own words, in the page's language.
     { src: '~/plugins/i18n.js' },
+    // A language switch fills the store first and keeps the scroll position.
+    { src: '~/plugins/lang-switch.client.js' },
+    { src: '~/plugins/babelfish.client.js' },
     { src: '~/plugins/vuex-persistedstate.client.js' },
     // Tags every Druxt component for the dev overlay.
     { src: '~/plugins/druxt-inspector.client.js' },
@@ -290,6 +300,15 @@ export default {
     // The config page the share links come from: $druxtConfigPages.get('druxt_demo').
     configPages: { pages: ['druxt_demo'] },
     baseUrl,
+
+    // Drupal's responses are kept for as long as its Cache-Control allows, so
+    // a generate fetches each menu, view and entity once instead of once per
+    // page that shows it. The backend sends max-age=300, which a build
+    // finishes well inside. No `secret`: that would register Druxt's own
+    // clear route as server middleware, and nothing here runs it. This site
+    // serves generated files, and server/start.js answers
+    // /_druxt/cache/clear itself, to rebuild once Drupal's saves stop.
+    cache: { content: true },
 
     // Druxt Blocks module settings.
     blocks: {

@@ -35,29 +35,24 @@
           <DruxtSearchbar ref="search" compact />
         </div>
 
-        <DruxtMenu class="drawer__menu" component="nav" name="main">
-          <!-- The slot replaces the menu's own list item, so it keeps one:
-               a list holds nothing but items. -->
-          <template #item="{ item: { entity }, to }">
-            <li class="drawer__item">
-              <nuxt-link class="drawer__link" :to="to" @click.native="hide">
-                {{ entity.attributes.title }}
-              </nuxt-link>
-            </li>
-          </template>
-        </DruxtMenu>
+        <!-- The menu is one Babelfish section, as in the masthead. -->
+        <AppBabel id="menu:drawer" v-slot="{ title }" menu="main">
+          <DruxtMenu class="drawer__menu" component="nav" name="main">
+            <!-- The slot replaces the menu's own list item, so it keeps one:
+                 a list holds nothing but items. -->
+            <template #item="{ item: { entity }, to }">
+              <li class="drawer__item">
+                <nuxt-link class="drawer__link" :to="to" @click.native="hide">
+                  {{ title(entity) }}
+                </nuxt-link>
+              </li>
+            </template>
+          </DruxtMenu>
+        </AppBabel>
 
-        <div class="drawer__lang">
-          <nuxt-link
-            v-for="code in ['en', 'es']"
-            :key="code"
-            :class="['drawer__lang-btn', { 'is-active': code === current }]"
-            :to="path(code)"
-            @click.native="hide"
-          >
-            {{ code.toUpperCase() }}
-          </nuxt-link>
-        </div>
+        <!-- Changing language keeps the drawer open: the page changes
+             behind it, in place, and the menu with it. -->
+        <AppLangSwitch placement="drawer" />
 
         <!-- The promo layer stays confined to blue. Moving these four links
              here is what lets the demo bar hold one row on a phone. -->
@@ -98,15 +93,12 @@
 <script>
 import { BIconX } from 'bootstrap-vue'
 import { demoMixin } from '~/utils/demo'
-import { langSwitchMixin } from '~/utils/lang'
+import { languageSwitch } from '~/utils/lang'
 
 export default {
   components: { BIconX },
 
-  // The language buttons: each one to that language's version of the page.
-  mixins: [demoMixin, langSwitchMixin],
-
-  fetchKey: 'lang-switch-drawer',
+  mixins: [demoMixin],
 
   data: () => ({ focusSearch: false }),
 
@@ -116,9 +108,14 @@ export default {
   },
 
   watch: {
-    /** A link in the drawer opens a new page, which starts at the top. */
-    '$route.path'() {
-      this.scrollY = 0
+    /**
+     * A link in the drawer opens a new page, which starts at the top, even
+     * one in another language, such as the brand's link home. A language
+     * switch is the same page, so the reader goes back to where they were
+     * when the drawer closes.
+     */
+    '$route.path'(to) {
+      if (languageSwitch.switched !== to) this.scrollY = 0
     },
   },
 

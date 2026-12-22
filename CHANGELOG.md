@@ -9,6 +9,29 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Added
 
+- The Babelfish, beside the language switch, shows any part of a page in
+  the other language without leaving it. With the fish on, the part under
+  the pointer turns into Spanish, or English on a Spanish page, and back
+  again when the pointer moves on, while links still work. On a phone a tap
+  turns a part over, one at a time, and a second tap turns it back, or, on a
+  link, follows it. It reaches Drupal's content, its field labels, tag names, menus,
+  views and search results, and the site's own text, sentences with code in them included, and the search field, each
+  outlined in its own colour, and keeps a banner at its height. A part
+  Drupal has no translation for says so. Escape turns the fish off.
+- Changing language keeps the reader's place. The page in the new language
+  replaces the old one where it stands, with no blank page between them and
+  no jump to the top, because its content is fetched before the address
+  changes. An editor keeps the edit form open, and a visitor who switches
+  from the menu keeps the menu open. The form in the new language builds
+  under a still picture of the one it replaces, so the form never blinks
+  out and the page stays where the editor was.
+- The language switch shows each language with a flag for where the
+  visitor is, found in the browser: the clock's time zone first, so a
+  browser in Sydney set to American English still sees Australia's flag
+  beside English, then the browser's own languages. One that names no
+  country sees the United Kingdom's. The switch is in the masthead from tablet width up,
+  so changing language no longer means opening the menu. Windows, whose
+  emoji font draws a flag as two letters, gets a drawn flag instead.
 - The demo resets itself to its fresh content every day at 16:00 UTC, and
   the same reset can be run on demand as a Lagoon task. One reset runs at a
   time, whether the route, the cron or the task starts it.
@@ -51,6 +74,7 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Changed
 
+- Drupal 11.5: `drupal/core-recommended` 11.5.1, up from 11.4.13.
 - The backend moves to Drupal 11, and runs without Docker for development
   and CI.
 - Drupal 11.4.8 and `drupal/druxt` 1.3.1.
@@ -58,6 +82,13 @@ The demo is a site without releases, so changes are grouped by date.
 - Druxt 0.25.0 from the npm `dev` channel, in place of the older dev
   snapshot, with axios 0.34. The language prefix and block content patches
   are upstream.
+- Druxt 0.26.0, the release, with each package pinned to its exact version.
+  Field labels and descriptions are in the page's language, from Drupal's
+  translated field settings, and the language patches for entities and views
+  are upstream. A generate reuses Drupal's responses for as long as their
+  `Cache-Control` allows. druxt-entity 0.30.0 keeps a field's fetch key apart
+  for each display, so an edit form opened on a generated page fetches its
+  own widgets, and no druxt patch is left.
 - druxt-auth 0.5.0 from npm, with a patch adding its unreleased static-server
   middleware, in place of the vendored copy.
 - Every axios in the site is 0.34, including the copies `@nuxtjs/axios` and
@@ -72,6 +103,23 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Fixed
 
+- The Spanish edit form is Spanish throughout. Its add buttons, tag field
+  and tag names, the difficulty's choices and the moderation state read in
+  Spanish, where they read in English before. The difficulty's choices
+  come from Drupal's translation of the field, and "Difícil" is spelt
+  right in it.
+- The recipe's times, servings and difficulty stay on one line in the edit
+  form when a label wraps, as "Tiempo de preparación" does in Spanish, or an
+  error shows under one of them.
+- The recipe category's choices show in the edit form, in either language.
+  They were missing, so the form showed the label with nothing under it.
+- Changing language with the edit form open no longer leaves a draft of
+  one language's text under the other. The form opens fresh in the new
+  language, and the page's copy of the entity stays in its own language.
+- A navigation while the language switch is still finding the page's
+  translations leaves links to the page that is showing, not the one before.
+- Save counts only the fields an editor changed. A formatted text's
+  `processed` HTML, which Drupal computes, no longer counts as an edit.
 - On the live domain, Umami Go, live updates and presence connect again. The
   domain's CDN does not pass WebSockets, so production opens its socket on its
   own Lagoon route, named in the runtime config as `socketsOrigin`.
@@ -96,6 +144,18 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Security
 
+- Twig 3.32.1 for its advisories of 21 December 2026: a sandbox bypass
+  ([CVE-2026-156287](https://symfony.com/cve-2026-156287), high), a sandbox
+  `__toString()` policy bypass
+  ([CVE-2026-156288](https://symfony.com/cve-2026-156288)), and macros and
+  embed blocks that ignore an enclosing `autoescape` tag
+  ([CVE-2026-156285](https://symfony.com/cve-2026-156285),
+  [CVE-2026-156286](https://symfony.com/cve-2026-156286)).
+- Drupal core 11.5.1 fixes core's advisory of 26 November 2026 on a site
+  takeover through the installer, which 11.4.13 was still open to.
+- JSON:API Resources 1.10.0 for SA-CONTRIB-2026-0417, a critical information
+  disclosure, with composer/installers 2.4.0, vlucas/phpdotenv 5.8.1 and
+  lcobucci/jwt 5.6.2 for their own advisories.
 - PHP is 8.3.37, through Lagoon's 26.11.4 images for PHP, the CLI and nginx.
   It fixes PHP's advisories of 19 November 2026, among them
   [CVE-2026-129289](https://github.com/php/php-src/security/advisories/GHSA-qc49-hpvq-g2w6)

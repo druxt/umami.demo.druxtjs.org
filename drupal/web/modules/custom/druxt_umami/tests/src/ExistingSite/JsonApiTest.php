@@ -167,6 +167,20 @@ class JsonApiTest extends DruxtUmamiTestBase {
   }
 
   /**
+   * The Spanish edit form offers the difficulty's choices as Spanish names.
+   *
+   * The form reads them from Drupal's Spanish override of the field storage,
+   * and demo_umami ships that override with "Díficil" misspelt. A fresh
+   * install never imports config/sync, so the module corrects it.
+   */
+  public function testSpanishDifficultyLabels(): void {
+    $override = \Drupal::languageManager()
+      ->getLanguageConfigOverride('es', 'field.storage.node.field_difficulty');
+    $labels = array_column($override->get('settings.allowed_values') ?? [], 'label');
+    $this->assertSame(['Fácil', 'Medio', 'Difícil'], $labels);
+  }
+
+  /**
    * Publishes a Lunr index for the frontend search bar.
    */
   public function testSearchIndexIsPublished(): void {

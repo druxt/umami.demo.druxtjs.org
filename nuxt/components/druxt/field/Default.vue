@@ -3,7 +3,7 @@
   <component
     :is="wrapper.component"
     v-if="!(isSchemaForm && !schema.type)"
-    v-bind="wrapper.props"
+    v-bind="{ ...wrapper.props, ...babelAttrs }"
   >
     <!-- Image fields. -->
     <template v-if="isSchemaView && isTypeImage">
@@ -122,12 +122,13 @@
 import { BFormCheckbox } from 'bootstrap-vue'
 import { DruxtFieldMixin } from 'druxt-entity'
 import DruxtEntity from 'druxt-entity/dist/components/DruxtEntity.vue'
+import { babelField } from '~/mixins/babel'
 import { draftDiffable } from '~/utils/draft-diff'
 
 export default {
   components: { BFormCheckbox, DruxtEntity },
 
-  mixins: [draftDiffable, DruxtFieldMixin],
+  mixins: [draftDiffable, DruxtFieldMixin, babelField],
 
   data: ({ relationship, schema, value }) => ({
     model:
@@ -143,7 +144,7 @@ export default {
      * One size fits all HTML to render for View displays, with JSON.stringify() as a fallback.
      * @returns {string}
      */
-    html: ({ model }) => {
+    html: ({ babelModel: model }) => {
       if (typeof model === 'string') return model
       if (
         model &&

@@ -62,11 +62,12 @@
 <script>
 import draggable from 'vuedraggable'
 import formField from '~/utils/form-field'
+import { langMixin } from '~/utils/lang'
 
 export default {
   components: { draggable },
 
-  mixins: [formField],
+  mixins: [langMixin, formField],
 
   computed: {
     items: ({ value }) => (Array.isArray(value) ? value : value ? [value] : []),
@@ -74,9 +75,13 @@ export default {
       (schema.settings.display || {}).placeholder || '',
     maxLength: ({ schema }) =>
       (schema.settings.storage || {}).max_length || 255,
-    /** "an ingredient", from the field's label. */
-    itemName: ({ label }) => {
+    /**
+     * "an ingredient" in English, from the field's label; in Spanish the
+     * bare noun reads right after its verb.
+     */
+    itemName: ({ label, lang }) => {
       const noun = label.toLowerCase().replace(/s$/, '')
+      if (lang !== 'en') return noun
       return `${/^[aeiou]/.test(noun) ? 'an' : 'a'} ${noun}`
     },
   },

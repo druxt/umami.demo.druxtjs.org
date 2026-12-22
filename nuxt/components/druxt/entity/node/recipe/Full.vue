@@ -17,9 +17,11 @@
       <b-container class="node-head recipe-hero__head">
         <DruxtBreadcrumb />
         <h1
-          v-diff="fieldDiff('title')"
+          :key="babelText('title')"
+          v-diff="babelDiff('title')"
           class="node-head__title"
-          v-text="entity.attributes.title"
+          v-bind="babelSection('title')"
+          v-text="babelText('title')"
         />
         <div class="node-head__summary field--field-summary">
           <slot name="field_summary" />
@@ -36,13 +38,25 @@
 
     <!-- Ingredients first, then the method; side by side from md. -->
     <div class="recipe-body">
-      <section class="recipe-ingredients">
-        <h2 class="recipe-body__heading">{{ $t('recipe.ingredients') }}</h2>
+      <!-- Each section is a Babelfish section with its heading, which is the
+           site's own string for the field Drupal holds. -->
+      <section
+        class="recipe-ingredients"
+        v-bind="babelSection('field_ingredients')"
+      >
+        <h2 class="recipe-body__heading">
+          {{ babelT('field_ingredients', 'recipe.ingredients') }}
+        </h2>
         <slot name="field_ingredients" />
       </section>
 
-      <section class="recipe-method">
-        <h2 class="recipe-body__heading">{{ $t('recipe.method') }}</h2>
+      <section
+        class="recipe-method"
+        v-bind="babelSection('field_recipe_instruction')"
+      >
+        <h2 class="recipe-body__heading">
+          {{ babelT('field_recipe_instruction', 'recipe.method') }}
+        </h2>
         <slot name="field_recipe_instruction" />
 
         <div class="recipe-tags">
@@ -83,10 +97,11 @@
 <script>
 import { diffable } from '@druxt-contrib/diff'
 import { DruxtEntityMixin } from 'druxt-entity'
+import { babelEntity } from '~/mixins/babel'
 import { langMixin } from '~/utils/lang'
 
 export default {
-  mixins: [langMixin, DruxtEntityMixin, diffable],
+  mixins: [langMixin, DruxtEntityMixin, diffable, babelEntity],
 
   computed: {
     /** This entity as the draft helpers name it. */
