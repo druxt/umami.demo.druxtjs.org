@@ -136,6 +136,7 @@ export default ({ app, store }) => {
   })
 
   app.router.afterEach(async (to) => {
+    languageSwitch.switched = languageSwitch.path === to.path ? to.path : null
     const mine = hold
     if (!mine) return
     // Another navigation finished while the switch fetched. The switch

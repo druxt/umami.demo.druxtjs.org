@@ -39,10 +39,12 @@ export default {
       const { on, hover, marked, other, status } = this.$store.state.babel
       if (!on) return ''
       const lang = this.$t(`lang.${other}`)
+      const parts = []
       if (hover || Object.keys(marked).length) {
-        return this.$t('babel.showing', { lang })
+        parts.push(this.$t('babel.showing', { lang }))
       }
-      return status === 'partial' ? this.$t('babel.partial', { lang }) : ''
+      if (status === 'partial') parts.push(this.$t('babel.partial', { lang }))
+      return parts.join('. ')
     },
   },
 

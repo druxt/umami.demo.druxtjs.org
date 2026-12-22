@@ -56,8 +56,9 @@ export async function translatedPaths({ $druxt, $route, $store }) {
  */
 export const languageSwitch = {
   path: null,
-  // The last navigation's path when it was a switch, else null, for what
-  // reads it after `take()`, such as the drawer's route watcher.
+  // The last navigation's path when it was a switch, else null, for the
+  // drawer's route watcher. The router's afterEach sets it, before the
+  // watcher runs: scrollBehavior, and so `take()`, comes a tick later.
   switched: null,
   set(path) {
     this.path = path
@@ -65,7 +66,6 @@ export const languageSwitch = {
   take(path) {
     const hit = this.path === path
     this.path = null
-    this.switched = hit ? path : null
     return hit
   },
 }

@@ -220,6 +220,36 @@ test.describe('switching from the menu', () => {
     await expect(spanish).toHaveClass(/is-active/)
     await context.close()
   })
+
+  test('closing the menu after a switch returns the reader to their place', async ({
+    browser,
+  }) => {
+    const context = await browser.newContext({
+      viewport: { width: 393, height: 851 },
+      hasTouch: true,
+      isMobile: true,
+    })
+    const page = await context.newPage()
+    await visit(page, '/en/recipes/crema-catalana')
+    await page.evaluate(() => window.scrollTo(0, 600))
+    await page.waitForTimeout(300)
+    const before = await page.evaluate(() => window.scrollY)
+    expect(before).toBeGreaterThan(400)
+    // A click from the page itself: Playwright's own would scroll the toggle
+    // into view first, which moves the page.
+    await page.evaluate(() =>
+      document.querySelector('button.masthead__toggle').click(),
+    )
+    await page.locator('.drawer__lang-btn[hreflang="es"]').tap()
+    await page.waitForURL(/\/es\/recipes\/crema-catalana$/)
+    await expect(page.locator('.drawer__menu')).toContainText('Recetas')
+    await page.locator('.drawer__close').tap()
+    await expect(page.locator('.drawer__menu')).toBeHidden()
+    await page.waitForTimeout(300)
+    const after = await page.evaluate(() => window.scrollY)
+    expect(Math.abs(after - before)).toBeLessThan(80)
+    await context.close()
+  })
 })
 
 test.describe('switching while editing', () => {

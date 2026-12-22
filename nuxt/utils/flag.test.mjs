@@ -76,3 +76,9 @@ test('a script subtag before the region is passed over', () => {
   assert.equal(region('en', ['en-Latn-AU']), 'AU')
   assert.equal(region('es', ['es-Latn-MX']), 'MX')
 })
+
+test('an extension is not a region', () => {
+  assert.equal(region('en', ['en-u-ca-gregory']), DEFAULT_REGION.en)
+  assert.equal(region('en', ['en-Latn-u-ca-gregory']), DEFAULT_REGION.en)
+  assert.equal(region('en', ['en-AU-u-ca-gregory']), 'AU')
+})
