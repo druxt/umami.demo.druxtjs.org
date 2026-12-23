@@ -41,6 +41,58 @@ jobs:
         working-directory: nuxt
       - run: yarn test:live
         working-directory: nuxt
+      - run: yarn test:unit
+        working-directory: nuxt
+
+  # The site on the Umami mock, with no Drupal: what `yarn dev` starts on a
+  # fresh clone. The browser tests need a newer Node than the app's.
+  mock:
+    name: Smoke spec (mock)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 16
+          cache: yarn
+          cache-dependency-path: nuxt/yarn.lock
+      - run: yarn install --frozen-lockfile
+        working-directory: nuxt
+      - name: Start the site on the mock
+        working-directory: nuxt
+        run: |
+          HOST=127.0.0.1 yarn dev --port 3000 > "$RUNNER_TEMP/dev.log" 2>&1 &
+          for attempt in $(seq 1 90); do
+            status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 http://127.0.0.1:3000/en || true)"
+            [ "$status" = "200" ] && break
+            sleep 5
+          done
+          if [ "$status" != "200" ]; then
+            echo "The site never answered /en with a 200 (last: $status)." >&2
+            tail -n 60 "$RUNNER_TEMP/dev.log" >&2
+            exit 1
+          fi
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 20
+      - run: npm ci --no-audit --no-fund
+        working-directory: e2e
+      - run: npx playwright install --with-deps chromium
+        working-directory: e2e
+      - name: Run the smoke spec
+        working-directory: e2e
+        run: npx playwright test specs/smoke.spec.js --project desktop
+        env:
+          CI: 1
+          E2E_BASE_URL: http://127.0.0.1:3000
+      - uses: actions/upload-artifact@v7
+        if: ${{ !cancelled() }}
+        with:
+          name: smoke-mock
+          path: |
+            e2e/test-results/
+            ${{ runner.temp }}/dev.log
+          if-no-files-found: ignore
 
   lint-repo:
     name: Lint (repo)
