@@ -2,6 +2,8 @@
   "name": "umami",
   "title": "Umami",
   "description": "Drupal's Umami food magazine as a full Druxt site on Nuxt 2: two languages, search, sign in, in-place editing and a Drupal backend to run it against, styled with Bootstrap.",
+  "poster": "docs/poster.webp",
+  "posterWide": "docs/poster-wide.webp",
   "druxt": "1.0.x",
   "renderer": "nuxt",
   "rendererVersion": "2",

@@ -67,5 +67,6 @@ vegetariana
 viewports
 vnode
 vuedraggable
+webp
 wordmark
 zanahorias
