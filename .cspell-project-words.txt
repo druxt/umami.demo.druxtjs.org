@@ -55,6 +55,7 @@ renderable
 scroller
 Searchbar
 semana
+stackblitz
 standfirst
 súper
 toggleable

@@ -1,0 +1,4 @@
+{
+  "installDependencies": false,
+  "startCommand": "cd nuxt && yarn install && yarn dev"
+}

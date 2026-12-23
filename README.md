@@ -19,6 +19,10 @@ View the site @ https://umami.demo.druxtjs.org
 
 ---
 
+## Run it in the browser
+
+[Open it in StackBlitz](https://stackblitz.com/github/druxt/druxt-example-umami/tree/1.0.x). It installs the site and starts it on the Umami mock, with no Drupal. The first start takes a few minutes.
+
 ## Run it with no Drupal
 
 ```bash
