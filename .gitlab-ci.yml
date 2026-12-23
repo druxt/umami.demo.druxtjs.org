@@ -535,8 +535,13 @@ test:e2e:
 # The site on the Umami mock, with no Drupal: what `yarn dev` starts on a
 # fresh clone. The smoke spec is the one test:e2e runs against a provisioned
 # Drupal too, so the two backends are held to the same pages.
+#
+# The image is Node 16 on Debian 12. The default Node 16 image is on Debian
+# 10, whose package archive is gone, so the browser's system libraries would
+# not install there.
 test:mock:
   extends: .node
+  image: node:16.20.2-bookworm
   stage: test
   needs: []
   variables:
