@@ -53,7 +53,9 @@ export default {
   data: () => ({ open: false, busy: false, message: '' }),
 
   computed: {
-    signedIn: ({ $auth }) => !!($auth && $auth.loggedIn),
+    /** A signed-in editor, on a backend that has the reset route. */
+    signedIn: ({ $auth, $config }) =>
+      ($config || {}).demoReset !== false && !!($auth && $auth.loggedIn),
   },
 
   methods: {
