@@ -15,6 +15,13 @@ import { routeHead } from '~/utils/seo'
  * modules/seo-files.js puts this component on those routes instead.
  */
 export default {
+  // Druxt builds the names of the wrappers it looks for from this name:
+  // DruxtRouterEntity, DruxtRouterView. Inherited alone, it lasts only until
+  // something names this file. Under `nuxt dev` every component is registered
+  // globally, and Vue names a nameless one after its registration, so this
+  // became AppDruxtPage and no wrapper matched.
+  name: 'DruxtRouter',
+
   extends: DruxtRouter,
 
   head() {
