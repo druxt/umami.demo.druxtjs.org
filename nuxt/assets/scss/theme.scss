@@ -7,6 +7,8 @@
 // Follow-up if you want variable-level theming: add bootstrap@4.6.2 + sass,
 // drop the CDN link and @import "bootstrap/scss/bootstrap" under these vars.
 
+@use 'sass:list';
+
 // ---------------------------------------------------------------- tokens
 
 $paper: #fdfbf7;
@@ -5938,11 +5940,11 @@ $go-kinds: (
   @each $kind, $values in $go-kinds {
     &--#{$kind} {
       .go-card__face {
-        background: nth($values, 2);
+        background: list.nth($values, 2);
       }
 
       .go-card__badge {
-        background: nth($values, 1);
+        background: list.nth($values, 1);
       }
     }
   }
@@ -6310,7 +6312,7 @@ $go-kinds: (
 
   @each $kind, $values in $go-kinds {
     &__item--#{$kind} .go-kinds__icon {
-      background: nth($values, 1);
+      background: list.nth($values, 1);
     }
   }
 

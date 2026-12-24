@@ -1,0 +1,39 @@
+{
+  "name": "umami",
+  "title": "Umami",
+  "description": "Drupal's Umami food magazine as a full Druxt site on Nuxt 2: two languages, search, sign in, in-place editing and a Drupal backend to run it against, styled with Bootstrap.",
+  "poster": "docs/poster.webp",
+  "posterWide": "docs/poster-wide.webp",
+  "druxt": "1.0.x",
+  "renderer": "nuxt",
+  "rendererVersion": "2",
+  "ui": "bootstrap",
+  "preset": "umami",
+  "drupal": true,
+  "features": [
+    "site",
+    "router",
+    "entity",
+    "views",
+    "menu",
+    "blocks",
+    "breadcrumb",
+    "multilingual",
+    "search",
+    "sign-in"
+  ],
+  "drupalOnly": [],
+  "license": "MIT AND GPL-2.0-or-later",
+  "app": "nuxt",
+  "smoke": "e2e/specs/smoke.spec.js",
+  "links": {
+    "repository": "https://github.com/druxt/druxt-example-umami",
+    "stackblitz": "https://stackblitz.com/github/druxt/druxt-example-umami/tree/1.0.x"
+  },
+  "stackblitz": {
+    "repo": "druxt/druxt-example-umami",
+    "branch": "1.0.x",
+    "file": "nuxt/components/druxt/entity/node/recipe/Full.vue",
+    "view": "both"
+  }
+}

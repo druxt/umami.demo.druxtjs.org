@@ -55,6 +55,7 @@ renderable
 scroller
 Searchbar
 semana
+stackblitz
 standfirst
 súper
 toggleable
@@ -66,5 +67,9 @@ vegetariana
 viewports
 vnode
 vuedraggable
+webp
 wordmark
 zanahorias
+demi
+inbrowser
+webcontainer

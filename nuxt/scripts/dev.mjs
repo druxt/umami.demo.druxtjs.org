@@ -14,6 +14,8 @@ import net from 'node:net'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
+import { hold } from './loading.mjs'
+
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..')
 
 // The mock's preset, the recorded answers served over it and what this
@@ -276,6 +278,8 @@ const run = (program, args, env = {}) =>
 export const main = async (argv, parts = {}) => {
   const use = {
     env: process.env,
+    webcontainer: Boolean(process.versions.webcontainer),
+    hold,
     log: (message) => process.stdout.write(`${message}\n`),
     command,
     freePort,
@@ -287,6 +291,10 @@ export const main = async (argv, parts = {}) => {
   const asked = plan(use.env)
   const group = use.together()
   let env = asked.env
+  let args = nuxtArgs(argv)
+  // Only an online editor needs the loading page, and it starts Nuxt with no
+  // arguments. Elsewhere Nuxt keeps the port, and its own loading screen.
+  const front = use.webcontainer && !argv.length ? await use.hold(3000) : null
   if (asked.mock) {
     const port = await use.freePort(asked.port)
     const url = `http://${MOCK_HOST}:${port}`
@@ -295,7 +303,13 @@ export const main = async (argv, parts = {}) => {
     await use.ready(`${url}/jsonapi`)
     env = mockEnv(url)
   }
-  group.add(use.run(...use.command('nuxt', nuxtArgs(argv)), env))
+  if (front) {
+    const inner = await use.freePort(3001)
+    args = [...args, '--port', String(inner), '--hostname', MOCK_HOST]
+    front.say('Starting Nuxt...')
+    front.watch(inner)
+  }
+  group.add(use.run(...use.command('nuxt', args), env))
   return group
 }
 
