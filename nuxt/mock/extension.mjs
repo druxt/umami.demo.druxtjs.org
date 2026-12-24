@@ -147,6 +147,8 @@ const mediaLibrary = ({ drupal, url, path, headers }, document) => {
       (!bundle || type === `media--${bundle}`) &&
       (attributes.name || '').toLowerCase().includes(name)
   )
+  // The mock's own address, which the recorded link has, and this query.
+  const { self } = document.links
   const start = (Number(query.get('page')) || 0) * LIBRARY_PAGE
   const data = matches.slice(start, start + LIBRARY_PAGE)
   const answer = {
@@ -154,7 +156,10 @@ const mediaLibrary = ({ drupal, url, path, headers }, document) => {
     data,
     links: {
       ...document.links,
-      self: { ...(document.links || {}).self, href: url.href },
+      self: {
+        ...self,
+        href: String(Object.assign(new URL(self.href), { search: url.search })),
+      },
     },
     meta: { ...document.meta, count: matches.length },
   }

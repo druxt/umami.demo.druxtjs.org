@@ -9,6 +9,10 @@ const media = (n, type = 'image') => ({
   relationships: { thumbnail: { data: { type: 'file--file', id: `f${n}` } } },
 })
 const recording = {
+  // The mock's own address, which is not always the one it was asked at.
+  links: {
+    self: { href: 'http://public.test/en/jsonapi/views/media_library/widget' },
+  },
   data: [
     ...Array.from({ length: 30 }, (_, n) => media(n)),
     media(99, 'remote_video'),
@@ -75,5 +79,16 @@ test('the media library is paged, with the thumbnails of its page', () => {
   assert.deepEqual(
     second.included.map(({ id }) => id),
     second.data.map(({ id }) => id.replace('m', 'f'))
+  )
+})
+
+test("the media library's self link is the mock's own address, with the query", () => {
+  const { links } = ask(LIBRARY, {
+    'views-argument[0]': 'image',
+    page: '1',
+  }).body
+  assert.equal(
+    links.self.href,
+    'http://public.test/en/jsonapi/views/media_library/widget?views-argument%5B0%5D=image&page=1'
   )
 })
