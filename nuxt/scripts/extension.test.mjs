@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
 import { test } from 'node:test'
 import extension from '../mock/extension.mjs'
 
@@ -91,4 +92,56 @@ test("the media library's self link is the mock's own address, with the query", 
     links.self.href,
     'http://public.test/en/jsonapi/views/media_library/widget?views-argument%5B0%5D=image&page=1'
   )
+})
+
+test("the demo's config page holds what the site's Drupal installs", () => {
+  // The values druxt_umami.install creates the page with, read from its PHP.
+  const php = readFileSync(
+    new URL(
+      '../../drupal/web/modules/custom/druxt_umami/druxt_umami.install',
+      import.meta.url
+    ),
+    'utf8'
+  )
+  const page = /ConfigPages::create\(\[([^;]+)\]\)->save/.exec(php)[1]
+  const installed = {}
+  for (const [, name, uri, title] of page.matchAll(
+    /'(field_\w+)' => \['uri' => '([^']+)', 'title' => '([^']+)'\]/g
+  )) {
+    installed[name] = { uri, title }
+  }
+  for (const [, name, value] of page.matchAll(/'(field_\w+)' => '([^']+)'/g)) {
+    installed[name] = value
+  }
+  assert.equal(Object.keys(installed).length, 8)
+  for (const prefix of ['', '/en', '/es']) {
+    const route = `GET ${prefix}/jsonapi/config_pages/druxt_demo`
+    const { status, body } = extension.routes[route]()
+    assert.equal(status, 200)
+    assert.equal(body.data.length, 1)
+    assert.equal(body.data[0].type, 'config_pages--druxt_demo')
+    assert.deepEqual(body.data[0].attributes, installed)
+  }
+})
+
+test("JSON:API's index lists the config page, where Druxt looks for it", () => {
+  const index = {
+    data: [],
+    links: {
+      self: { href: 'http://public.test/en/jsonapi' },
+      'node--page': { href: 'http://public.test/en/jsonapi/node/page' },
+    },
+  }
+  for (const path of ['/jsonapi', '/en/jsonapi']) {
+    const { body } = extension.answer({ method: 'GET', path }, () => ({
+      status: 200,
+      body: JSON.stringify(index),
+    }))
+    assert.deepEqual(body.links, {
+      ...index.links,
+      'config_pages--druxt_demo': {
+        href: 'http://public.test/en/jsonapi/config_pages/druxt_demo',
+      },
+    })
+  }
 })
