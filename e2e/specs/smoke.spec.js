@@ -44,6 +44,22 @@ test.describe('smoke', () => {
     ).toBeVisible()
   })
 
+  test('the footer has the command and the links to start with', async ({
+    page,
+  }) => {
+    await page.goto('/en')
+    await expect(page.getByText(/^\$ npx giget/)).toBeVisible()
+    for (const [name, address] of [
+      ['GitHub', /^https:\/\/github\.com\/druxt\//],
+      ['Discord', /^https:\/\/discord\.druxtjs\.org/],
+      ['open this site in DevPod', /^https:\/\/devpod\.sh\/open#/],
+    ]) {
+      await expect(
+        page.getByRole('link', { name, exact: true }).last(),
+      ).toHaveAttribute('href', address)
+    }
+  })
+
   test('the menu leads to the recipes, and a recipe opens', async ({
     page,
   }) => {

@@ -3,8 +3,9 @@
  *
  * The preset is a plain Umami install with Druxt's modules. This site's
  * Drupal adds Search API Lunr, whose feed the build reads, and a consumer
- * with the password grant, which the sign-in form uses. The site also asks
- * for a view's results with a query, which the preset does not record.
+ * with the password grant, which the sign-in form uses. It has the config page
+ * the demo's links and commands come from. The site also asks for a view's
+ * results with a query, which the preset does not record.
  *
  * Loaded by `decoupled-drupal-mock serve --extension`: scripts/dev.mjs.
  */
@@ -17,6 +18,34 @@ const BUNDLES = {
   recipe: ['field_tags', 'field_recipe_category'],
   article: ['field_tags'],
   page: [],
+}
+
+/**
+ * The `druxt_demo` config page, as druxt_umami.install creates it: the
+ * addresses and the command the site shows about itself.
+ */
+const DEMO = {
+  field_site_source: {
+    uri: 'https://github.com/druxt/druxt-example-umami',
+    title: 'View source',
+  },
+  field_druxt_docs: { uri: 'https://druxtjs.org', title: 'Docs' },
+  field_druxt_source: {
+    uri: 'https://github.com/druxt/druxt.js',
+    title: 'Druxt on GitHub',
+  },
+  field_druxt_module: {
+    uri: 'https://www.drupal.org/project/druxt',
+    title: 'Druxt on drupal.org',
+  },
+  field_discord: { uri: 'https://discord.druxtjs.org', title: 'Discord' },
+  field_devpod: {
+    uri: 'https://devpod.sh/open#https://github.com/druxt/druxt-example-umami',
+    title: 'Open in DevPod',
+  },
+  field_quickstart:
+    'npx giget@1 gh:druxt/quickstart#develop my-druxt-site --install',
+  field_twitter: '@DruxtJS',
 }
 
 const json = (status, body) => ({
@@ -175,6 +204,30 @@ const mediaLibrary = ({ drupal, url, path, headers }, document) => {
   return answer
 }
 
+/** The config page as JSON:API answers it. The page has one language. */
+const demoPage = () =>
+  json(200, {
+    data: [
+      {
+        type: 'config_pages--druxt_demo',
+        id: '429d8b9f-2b0d-4d9c-bc7a-186b408c2c2e',
+        attributes: DEMO,
+        relationships: {},
+      },
+    ],
+  })
+
+/** JSON:API's index with the config page in it: Druxt asks for nothing else. */
+const withDemoPage = (index) => ({
+  ...index,
+  links: {
+    ...index.links,
+    'config_pages--druxt_demo': {
+      href: `${index.links.self.href}/config_pages/druxt_demo`,
+    },
+  },
+})
+
 const refused = (description) =>
   json(400, { error: 'invalid_grant', error_description: description })
 
@@ -182,6 +235,10 @@ export default {
   name: 'umami',
 
   routes: {
+    'GET /jsonapi/config_pages/druxt_demo': demoPage,
+    'GET /en/jsonapi/config_pages/druxt_demo': demoPage,
+    'GET /es/jsonapi/config_pages/druxt_demo': demoPage,
+
     // Search API Lunr's settings: one server, one index, one file.
     'GET /js-search/settings': ({ url }) =>
       json(200, {
@@ -239,6 +296,13 @@ export default {
   // keeps the 404, since the recording would not be an answer to it.
   answer: (request, next) => {
     const answered = next()
+    if (
+      request.method === 'GET' &&
+      answered.status === 200 &&
+      /^(\/\w+)?\/jsonapi$/.test(request.path)
+    ) {
+      return { ...answered, body: withDemoPage(parsed(answered.body)) }
+    }
     if (
       request.method === 'GET' &&
       answered.status === 404 &&
