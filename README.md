@@ -51,9 +51,10 @@ Change the file and every use of it changes.
 
 ## Use a real Drupal
 
-The backend is in [`drupal/`](drupal/README.md) and needs only PHP and Composer. Start it, then name it:
+The backend is in [`drupal/`](drupal/README.md) and needs only PHP and Composer. Start it and leave it running. Then, in another terminal at the root of the repository:
 
 ```bash
+cd nuxt
 DRUXT_BASE_URL=http://127.0.0.1:8888 yarn dev
 ```
 
