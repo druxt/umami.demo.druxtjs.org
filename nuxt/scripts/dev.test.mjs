@@ -246,3 +246,31 @@ test('with none named, the mock starts first and Nuxt runs against it', async ()
     env: mockEnv('http://127.0.0.1:4101'),
   })
 })
+
+test('an online editor gets the loading page on the port, before the mock', async () => {
+  const { started, parts } = recording({})
+  const front = []
+  await main([], {
+    ...parts,
+    webcontainer: true,
+    hold: (port) => {
+      front.push(['hold', port, started.length])
+      return Promise.resolve({
+        say: (line) => front.push(['say', line]),
+        watch: (inner) => front.push(['watch', inner]),
+      })
+    },
+  })
+  assert.deepEqual(front, [
+    ['hold', 3000, 0],
+    ['say', 'Starting Nuxt...'],
+    ['watch', 3002],
+  ])
+  assert.deepEqual(started[1].args, [
+    'dev',
+    '--port',
+    '3002',
+    '--hostname',
+    '127.0.0.1',
+  ])
+})

@@ -1,0 +1,94 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import http from 'node:http'
+import net from 'node:net'
+import { hold, worthShowing } from './loading.mjs'
+
+const get = (port, path = '/') =>
+  new Promise((resolve, reject) => {
+    http
+      .get({ host: '127.0.0.1', port, path, agent: false }, (response) => {
+        let body = ''
+        response.on('data', (chunk) => (body += chunk))
+        response.on('end', () =>
+          resolve({
+            status: response.statusCode,
+            headers: response.headers,
+            body,
+          })
+        )
+      })
+      .on('error', reject)
+  })
+
+const until = async (check) => {
+  for (let attempt = 0; attempt < 50; attempt++) {
+    const value = await check()
+    if (value) return value
+    await new Promise((resolve) => setTimeout(resolve, 100))
+  }
+  throw new Error('It never happened.')
+}
+
+test('the site and an error are worth showing, an empty loading screen is not', () => {
+  assert.equal(worthShowing('<script>window.__NUXT__={}</script>'), true)
+  assert.equal(worthShowing('<div id="nuxt_loading_screen"></div>'), false)
+  assert.equal(
+    worthShowing('<div id="nuxt_loading_screen"></div>{"hasErrors":true}'),
+    true
+  )
+})
+
+test('the port answers with the loading page, then with Nuxt', async () => {
+  let ready = false
+  const nuxt = http.createServer((request, response) => {
+    response.writeHead(request.url === '/none' ? 404 : 200, { 'X-Nuxt': '1' })
+    response.end(
+      ready ? `window.__NUXT__ ${request.url}` : 'nuxt_loading_screen'
+    )
+  })
+  nuxt.on('upgrade', (request, socket) => {
+    socket.write('HTTP/1.1 101 Switching Protocols\r\n\r\n')
+    socket.pipe(socket)
+  })
+  await new Promise((resolve) => nuxt.listen(0, '127.0.0.1', resolve))
+  const front = await hold(0, '127.0.0.1')
+  try {
+    front.say('Starting Nuxt...')
+    const waiting = await get(front.port, '/en/recipes')
+    assert.equal(waiting.status, 200)
+    assert.equal(waiting.headers['x-holding'], 'Starting%20Nuxt...')
+    assert.match(waiting.body, /<p>Starting Nuxt\.\.\.<\/p>/)
+
+    front.watch(nuxt.address().port)
+    ready = true
+    const live = await until(async () => {
+      const answer = await get(front.port, '/en/recipes')
+      return answer.headers['x-nuxt'] && answer
+    })
+    assert.equal(live.body, 'window.__NUXT__ /en/recipes')
+    assert.equal((await get(front.port, '/none')).status, 404)
+
+    const echoed = await new Promise((resolve, reject) => {
+      const socket = net.connect(front.port, '127.0.0.1', () =>
+        socket.write(
+          'GET /_loading HTTP/1.1\r\nHost: a\r\nConnection: Upgrade\r\nUpgrade: websocket\r\n\r\n'
+        )
+      )
+      let seen = ''
+      socket.on('data', (chunk) => {
+        seen += chunk
+        if (/101[^]*\r\n\r\n$/.test(seen)) socket.write('ping')
+        if (seen.endsWith('ping')) {
+          socket.destroy()
+          resolve(seen)
+        }
+      })
+      socket.on('error', reject)
+    })
+    assert.match(echoed, /^HTTP\/1\.1 101/)
+  } finally {
+    front.close()
+    nuxt.close()
+  }
+})
