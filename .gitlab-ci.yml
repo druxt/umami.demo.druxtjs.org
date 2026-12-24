@@ -549,6 +549,8 @@ test:mock:
   script:
     - section_start "dev" "Starting the site on the mock"
     - |
+      # A Drupal named in the project's variables would be used in its place.
+      unset BASE_URL DRUXT_BASE_URL
       HOST=127.0.0.1 yarn dev --port 3000 > "$CI_PROJECT_DIR/dev.log" 2>&1 &
       for attempt in $(seq 1 90); do
         status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$MOCK_SITE/en" || true)"

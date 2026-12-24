@@ -41,8 +41,14 @@ export default function (moduleOptions = {}) {
       // A backend without the module has no feed, and answers 404. The site
       // builds with no index, and the search bar says search is unavailable.
       // Any other failure still fails the build, which the start script
-      // tries again.
-      if ((error.response || {}).status !== 404) throw error
+      // tries again. On Lagoon a 404 does too: that Drupal has the module, so
+      // the feed is missing by mistake and the site would go live without it.
+      if (
+        (error.response || {}).status !== 404 ||
+        process.env.LAGOON_ENVIRONMENT_TYPE
+      ) {
+        throw error
+      }
       // eslint-disable-next-line no-console
       console.warn(
         `search-api-lunr: no search feed at ${settings} (404). The site builds without a search index.`

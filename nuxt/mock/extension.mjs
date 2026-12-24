@@ -127,6 +127,45 @@ const tokenFor = ({ drupal, state }, name) => {
   })
 }
 
+/** The page size of the media library's View. */
+const LIBRARY_PAGE = 24
+
+/**
+ * The media library's View, filtered and paged as the media browser asks.
+ *
+ * @param {object} request - The request, for the media library's display.
+ * @param {object} document - The display as it was recorded, in full.
+ * @returns {object} The page asked for, its thumbnails and the count of
+ *   every match.
+ */
+const mediaLibrary = ({ drupal, url, path, headers }, document) => {
+  const query = url.searchParams
+  const bundle = query.get('views-argument[0]')
+  const name = (query.get('views-filter[name]') || '').toLowerCase()
+  const matches = (document.data || []).filter(
+    ({ type, attributes }) =>
+      (!bundle || type === `media--${bundle}`) &&
+      (attributes.name || '').toLowerCase().includes(name)
+  )
+  const start = (Number(query.get('page')) || 0) * LIBRARY_PAGE
+  const data = matches.slice(start, start + LIBRARY_PAGE)
+  const answer = {
+    ...document,
+    data,
+    meta: { ...document.meta, count: matches.length },
+  }
+  if (query.get('include') === 'thumbnail') {
+    const root = url.origin + path.replace(/\/views\/.*$/, '')
+    answer.included = data
+      .map(({ relationships }) => (relationships.thumbnail || {}).data)
+      .filter(Boolean)
+      .map(({ id }) => drupal.handle('GET', `${root}/file/file/${id}`, headers))
+      .filter(({ status }) => status === 200)
+      .map(({ body }) => parsed(body).data)
+  }
+  return answer
+}
+
 const refused = (description) =>
   json(400, { error: 'invalid_grant', error_description: description })
 
@@ -184,24 +223,43 @@ export default {
     },
   },
 
-  // The preset records each view display at its bare path. The site asks
-  // with a query, sparse fieldsets mostly, which the engine answers 404, so
-  // the display's own recording answers instead. It holds every field, which
-  // is more than was asked for and nothing less.
+  // The preset records each view display at its bare path, and the engine
+  // answers 404 to one with a query. A query that only picks fields is
+  // answered with the display's own recording, which holds every field. The
+  // media library's is filtered and paged from its recording. Any other query
+  // keeps the 404, since the recording would not be an answer to it.
   answer: (request, next) => {
     const answered = next()
     if (
       request.method === 'GET' &&
       answered.status === 404 &&
-      request.url.search &&
       /\/jsonapi\/views\/[^/]+\/[^/]+$/.test(request.path)
     ) {
+      const keys = [...request.url.searchParams.keys()]
+      const library = request.path.endsWith('/views/media_library/widget')
+      const asked = keys.filter((key) => !key.startsWith('fields['))
+      const known = [
+        'views-argument[0]',
+        'views-filter[name]',
+        'page',
+        'include',
+      ]
+      if (
+        !keys.length ||
+        asked.some((key) => !library || !known.includes(key))
+      ) {
+        return answered
+      }
       const bare = request.drupal.handle(
         'GET',
         request.url.origin + request.path,
         request.headers
       )
-      if (bare.status === 200) return bare
+      if (bare.status === 200) {
+        return library
+          ? { ...bare, body: mediaLibrary(request, parsed(bare.body)) }
+          : bare
+      }
     }
     return answered
   },

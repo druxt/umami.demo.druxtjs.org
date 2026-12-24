@@ -59,6 +59,7 @@ test('on the mock the site proxies Drupal through its own origin', () => {
     API_PROXY: '1',
     PUBLIC_BASE_URL: '',
     DRUXT_MOCK: '1',
+    OAUTH_CLIENT_ID: 'umami_druxt',
   })
 })
 

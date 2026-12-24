@@ -69,6 +69,8 @@ export const mockEnv = (url) => ({
   API_PROXY: '1',
   PUBLIC_BASE_URL: '',
   DRUXT_MOCK: '1',
+  // The consumer mock/extension.mjs answers for, whatever a .env names.
+  OAUTH_CLIENT_ID: 'umami_druxt',
 })
 
 /**
