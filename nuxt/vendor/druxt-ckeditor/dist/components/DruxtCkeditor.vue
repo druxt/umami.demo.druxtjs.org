@@ -64,6 +64,8 @@ export default {
     liveFilters: null,
     /** Set by beforeDestroy(), for create() to check when it resumes. */
     gone: false,
+    /** Set while a value from outside goes in, which is not an edit. */
+    pushing: false,
   }),
 
   computed: {
@@ -129,7 +131,7 @@ export default {
       // Only push into CKEditor when the change came from somewhere else;
       // setData on every keystroke would move the caret to the start.
       if (this.editor && this.outOfEditor(this.editor.getData()) !== to) {
-        this.editor.setData(this.intoEditor(to))
+        this.push(to)
       }
     },
   },
@@ -197,7 +199,24 @@ export default {
       this.liveFilters = await filtersFor(this.$store, this.format)
     },
 
+    /**
+     * Put a value from outside into the editor.
+     *
+     * CKEditor reports this as a change, before `setData` returns. Emitting it
+     * would replace the parent's value with what the editor kept of it, when
+     * nobody edited anything.
+     */
+    push(value) {
+      this.pushing = true
+      try {
+        this.editor.setData(this.intoEditor(value))
+      } finally {
+        this.pushing = false
+      }
+    },
+
     async create(namespace, items) {
+      const initial = this.value
       try {
         const editor = await namespace.editorClassic.ClassicEditor.create(
           this.$refs.host,
@@ -220,7 +239,7 @@ export default {
             // warns and a selected image offers nothing, alt text included.
             image: { toolbar: this.plugin.options.image.toolbar },
             ui: { viewportOffset: { top: this.viewportOffset } },
-            initialData: this.intoEditor(this.value),
+            initialData: this.intoEditor(initial),
           }
         )
         if (this.gone) {
@@ -229,7 +248,10 @@ export default {
           await editor.destroy().catch(() => {})
           return
         }
+        // The value can change while the editor is being created.
+        if (this.value !== initial) editor.setData(this.intoEditor(this.value))
         editor.model.document.on('change:data', () => {
+          if (this.pushing) return
           this.$emit('input', this.outOfEditor(editor.getData()))
         })
         this.editor = editor

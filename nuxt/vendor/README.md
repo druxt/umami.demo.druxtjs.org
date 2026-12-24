@@ -17,6 +17,10 @@ script, which its `files` list leaves out, so a `file:` install would fail on
 it. The ckeditor copy's fallback textarea takes an `aria-label` from the
 attributes (`dist/components/DruxtCkeditor.vue`), so the field's name reaches
 it before the editor is ready. The fix is reported upstream.
+The ckeditor copy also doesn't emit a value it was given, which CKEditor
+reports as a change, and takes a value that arrives while the editor is being
+created. Both come from the package's own branch, where they are newer than
+`dcbdaaf`.
 The sockets copy takes an `origin` for the socket, or `socketsOrigin` from the
 public runtime config, so production can open it beside its CDN
 (`dist/runtime/client.js`). That change goes upstream too.
