@@ -103,6 +103,9 @@ The demo is a site without releases, so changes are grouped by date.
 
 ### Fixed
 
+- Switching language with the edit form open sometimes left an unsaved draft
+  nobody made. The rich text editor rewrote the summary it was given in its
+  own markup, and the form took that for an edit.
 - The Spanish edit form is Spanish throughout. Its add buttons, tag field
   and tag names, the difficulty's choices and the moderation state read in
   Spanish, where they read in English before. The difficulty's choices

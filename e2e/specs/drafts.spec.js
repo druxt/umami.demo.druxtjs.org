@@ -300,6 +300,32 @@ test.describe('drafts', () => {
     await page.click('.edit-actions__cancel')
   })
 
+  test('text the editor is given, not typed, leaves no draft', async ({
+    page,
+  }) => {
+    await openEdit(page, RECIPE)
+    await page.locator('.ck-editor__editable').first().waitFor()
+    // As a language switch does: a new value for an editor that is ready.
+    // CKEditor wraps this one in a paragraph, and reports that as a change.
+    const emitted = await page.evaluate(async () => {
+      const find = (vm) =>
+        vm.$options.name === 'DruxtCkeditor' && vm.ready
+          ? vm
+          : vm.$children.map(find).find(Boolean)
+      const field = find(window.$nuxt)
+      const values = []
+      field.$on('input', (value) => values.push(value))
+      field.value = 'Given, not typed.'
+      await field.$nextTick()
+      return values
+    })
+    await expect(page.locator('.ck-editor__editable').first()).toHaveText(
+      'Given, not typed.'
+    )
+    expect(emitted).toEqual([])
+    await expect(page.locator('.draft-banner')).toHaveCount(0)
+  })
+
   test('a signed-in editor sees the reset control, a visitor does not', async ({
     page,
   }) => {
