@@ -385,6 +385,12 @@ export default {
     '/druxt-umami': baseUrl,
   },
 
+  hooks: {
+    // Each proxied path adds a listener of its own to the server, and Drupal's
+    // paths in two languages come to more than the ten Node warns above.
+    listen: (server) => server.setMaxListeners(30),
+  },
+
   // Build Configuration (https://go.nuxtjs.dev/config-build)
   build: {
     // sass-loader 10 is the newest that works with Nuxt 2's webpack, and it
