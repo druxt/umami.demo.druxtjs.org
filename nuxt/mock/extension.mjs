@@ -152,6 +152,10 @@ const mediaLibrary = ({ drupal, url, path, headers }, document) => {
   const answer = {
     ...document,
     data,
+    links: {
+      ...document.links,
+      self: { ...(document.links || {}).self, href: url.href },
+    },
     meta: { ...document.meta, count: matches.length },
   }
   if (query.get('include') === 'thumbnail') {
