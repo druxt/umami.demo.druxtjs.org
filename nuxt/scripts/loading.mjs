@@ -28,11 +28,14 @@ img { width: 220px; height: 166px; }
 <img src="data:image/svg+xml;base64,${logo.toString('base64')}" alt="Druxt">
 <p></p>
 <script>
-// Asks for this address until the answer is no longer this page, then loads
-// it. Until then the answer carries the line to show.
+// Asks this server whether Nuxt is ready, then loads the page. Until then the
+// answer carries the line to show.
 setInterval(async () => {
   try {
-    const response = await fetch(location.href, { cache: 'no-store' })
+    const response = await fetch(location.href, {
+      cache: 'no-store',
+      headers: { 'X-Holding': 'ask' },
+    })
     const line = response.headers.get('x-holding')
     if (line === null) location.reload()
     else document.querySelector('p').textContent = decodeURIComponent(line)
@@ -61,20 +64,21 @@ export const worthShowing = (html) =>
  * Asks an address for its page.
  *
  * @param {object} options - Where to ask, as http.get takes it.
- * @returns {Promise<string>} The page.
+ * @param {(html: string) => void} answered - Takes the page.
+ * @param {() => void} ended - Called once, however the request ends.
+ * @returns {http.ClientRequest} The request, to give up on.
  */
-const pageAt = (options) =>
-  new Promise((resolve, reject) => {
-    http
-      .get(options, (response) => {
-        let body = ''
-        response.setEncoding('utf8')
-        response.on('data', (chunk) => (body += chunk))
-        response.on('end', () => resolve(body))
-        response.on('error', reject)
-      })
-      .on('error', reject)
-  })
+const ask = (options, answered, ended) =>
+  http
+    .get({ ...options, agent: false }, (response) => {
+      let body = ''
+      response.setEncoding('utf8')
+      response.on('data', (chunk) => (body += chunk))
+      response.on('end', () => answered(body))
+      response.on('error', () => {})
+    })
+    .on('error', () => {})
+    .on('close', ended)
 
 /**
  * Serves the loading page on a port, for every path, until Nuxt has something
@@ -82,17 +86,37 @@ const pageAt = (options) =>
  *
  * @param {number} port - The port the preview shows.
  * @param {string} [host] - The host to listen on. Every address by default.
+ * @param {object} [options] - How to wait.
+ * @param {number} [options.patience] - How long, in ms, a request to Nuxt may
+ *   go unanswered before another goes out beside it. Nuxt can leave one made
+ *   while it builds unanswered for good.
  * @returns {Promise<{ port: number, say: Function, watch: Function, close: Function }>}
  *   `say` sets the line under the logo, `watch` takes Nuxt's port and starts
  *   asking it for a page worth showing, and `close` gives the port back.
  */
-export const hold = (port, host) =>
+export const hold = (port, host, { patience = 30000 } = {}) =>
   new Promise((resolve, reject) => {
     let line = 'Starting the mock Drupal...'
     let nuxt = null
     let live = false
     let timer
+    const asking = new Set()
+    const stopAsking = () => {
+      clearInterval(timer)
+      for (const request of asking) request.destroy()
+    }
     const server = http.createServer((request, response) => {
+      // The loading page's question is answered here. Passed on, each one
+      // would have Nuxt render the page again, two a second, and in a browser
+      // the first render takes longer than that: they pile up for good.
+      if (request.headers['x-holding'] === 'ask') {
+        response.writeHead(204, {
+          'Cache-Control': 'no-store',
+          ...(live ? {} : { 'X-Holding': encodeURIComponent(line) }),
+        })
+        response.end()
+        return
+      }
       if (!live) {
         response.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
@@ -146,19 +170,22 @@ export const hold = (port, host) =>
     })
     const watch = (inner) => {
       nuxt = { host: '127.0.0.1', port: inner }
-      let asking = false
-      timer = setInterval(async () => {
-        if (asking) return
-        asking = true
-        try {
-          if (worthShowing(await pageAt({ ...nuxt, path: '/' }))) {
+      let last = 0
+      timer = setInterval(() => {
+        // A page can take seconds to render, so a slow answer stays welcome
+        // while the next request goes out.
+        if (asking.size && Date.now() - last < patience) return
+        last = Date.now()
+        const request = ask(
+          { ...nuxt, path: '/' },
+          (html) => {
+            if (live || !worthShowing(html)) return
             live = true
-            clearInterval(timer)
-          }
-        } catch (error) {
-          // Nuxt is not listening yet.
-        }
-        asking = false
+            stopAsking()
+          },
+          () => asking.delete(request)
+        )
+        asking.add(request)
       }, 500)
     }
     server.once('error', reject)
@@ -168,7 +195,7 @@ export const hold = (port, host) =>
         say: (text) => (line = text),
         watch,
         close: () => {
-          clearInterval(timer)
+          stopAsking()
           server.close()
         },
       })

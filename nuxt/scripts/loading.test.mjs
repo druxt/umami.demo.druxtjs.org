@@ -4,20 +4,23 @@ import http from 'node:http'
 import net from 'node:net'
 import { hold, worthShowing } from './loading.mjs'
 
-const get = (port, path = '/') =>
+const get = (port, path = '/', headers = {}) =>
   new Promise((resolve, reject) => {
     http
-      .get({ host: '127.0.0.1', port, path, agent: false }, (response) => {
-        let body = ''
-        response.on('data', (chunk) => (body += chunk))
-        response.on('end', () =>
-          resolve({
-            status: response.statusCode,
-            headers: response.headers,
-            body,
-          })
-        )
-      })
+      .get(
+        { host: '127.0.0.1', port, path, headers, agent: false },
+        (response) => {
+          let body = ''
+          response.on('data', (chunk) => (body += chunk))
+          response.on('end', () =>
+            resolve({
+              status: response.statusCode,
+              headers: response.headers,
+              body,
+            })
+          )
+        }
+      )
       .on('error', reject)
   })
 
@@ -89,6 +92,56 @@ test('the port answers with the loading page, then with Nuxt', async () => {
     assert.match(echoed, /^HTTP\/1\.1 101/)
   } finally {
     front.close()
+    nuxt.close()
+  }
+})
+
+test('the loading page asks this server, and never Nuxt', async () => {
+  let rendered = 0
+  const nuxt = http.createServer((request, response) => {
+    rendered++
+    response.end('window.__NUXT__')
+  })
+  await new Promise((resolve) => nuxt.listen(0, '127.0.0.1', resolve))
+  const front = await hold(0, '127.0.0.1')
+  const question = () => get(front.port, '/', { 'X-Holding': 'ask' })
+  try {
+    front.say('Starting Nuxt...')
+    const waiting = await question()
+    assert.equal(waiting.status, 204)
+    assert.equal(waiting.headers['x-holding'], 'Starting%20Nuxt...')
+
+    front.watch(nuxt.address().port)
+    await until(async () => !(await question()).headers['x-holding'])
+    for (let time = 0; time < 5; time++) {
+      assert.equal((await question()).status, 204)
+    }
+    // Once, by the server that waits for it.
+    assert.equal(rendered, 1)
+  } finally {
+    front.close()
+    nuxt.close()
+  }
+})
+
+test('a request Nuxt never answers does not keep the loading page up', async () => {
+  let first
+  const nuxt = http.createServer((request, response) => {
+    if (first) response.end('window.__NUXT__')
+    else first = request
+  })
+  await new Promise((resolve) => nuxt.listen(0, '127.0.0.1', resolve))
+  const front = await hold(0, '127.0.0.1', { patience: 300 })
+  try {
+    front.watch(nuxt.address().port)
+    const live = await until(async () => {
+      const answer = await get(front.port)
+      return !answer.headers['x-holding'] && answer
+    })
+    assert.equal(live.body, 'window.__NUXT__')
+  } finally {
+    front.close()
+    first?.destroy()
     nuxt.close()
   }
 })

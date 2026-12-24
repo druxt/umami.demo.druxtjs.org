@@ -16,6 +16,11 @@ const GA_MEASUREMENT_ID = 'G-FZN8SH6YQR'
 const GA_HOSTNAME = 'umami.demo.druxtjs.org'
 const analytics = process.env.LAGOON_ENVIRONMENT_TYPE === 'production'
 
+// Nuxt 2's own dependencies use functions a newer Node warns about, and Nuxt
+// prints each warning as an error. An online editor picks its own Node, so
+// there they would be the last thing in the terminal.
+if (process.versions.webcontainer) process.noDeprecation = true
+
 export default {
   target: 'static',
 
@@ -382,6 +387,12 @@ export default {
 
   // Build Configuration (https://go.nuxtjs.dev/config-build)
   build: {
+    // sass-loader 10 is the newest that works with Nuxt 2's webpack, and it
+    // calls Sass through its old API. Sass says so once per stylesheet.
+    loaders: {
+      scss: { sassOptions: { silenceDeprecations: ['legacy-js-api'] } },
+    },
+
     // druxt-admin's operations helper is an ES module, which the server
     // bundle would otherwise hand to Node's require().
     transpile: ['defu', '@druxt-contrib/admin'],
