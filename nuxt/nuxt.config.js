@@ -397,6 +397,12 @@ export default {
         require('path').dirname(require.resolve('defu')),
         'defu.mjs'
       )
+      // This one ships its Vue 3 build, and swaps in the Vue 2 one from an
+      // install script. An online editor runs no install scripts, and the
+      // Vue 3 build then takes a compiler into the bundle that fails there.
+      config.resolve.alias['vue-inbrowser-compiler-demi$'] = require.resolve(
+        'vue-inbrowser-compiler-demi/vue2/index.esm.js'
+      )
     },
 
     extractCSS: true,

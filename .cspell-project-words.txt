@@ -70,3 +70,5 @@ vuedraggable
 webp
 wordmark
 zanahorias
+demi
+inbrowser
