@@ -64,7 +64,7 @@ export const worthShowing = (html) =>
  * Asks an address for its page.
  *
  * @param {object} options - Where to ask, as http.get takes it.
- * @param {(html: string) => void} answered - Takes the page.
+ * @param {(html: string, status: number) => void} answered - Takes the page.
  * @param {() => void} ended - Called once, however the request ends.
  * @returns {http.ClientRequest} The request, to give up on.
  */
@@ -74,7 +74,7 @@ const ask = (options, answered, ended) =>
       let body = ''
       response.setEncoding('utf8')
       response.on('data', (chunk) => (body += chunk))
-      response.on('end', () => answered(body))
+      response.on('end', () => answered(body, response.statusCode))
       response.on('error', () => {})
     })
     .on('error', () => {})
@@ -97,6 +97,8 @@ const ask = (options, answered, ended) =>
 export const hold = (port, host, { patience = 30000 } = {}) =>
   new Promise((resolve, reject) => {
     let line = 'Starting the mock Drupal...'
+    // What Nuxt's last answer said is wrong, shown in the line's place.
+    let trouble = ''
     let nuxt = null
     let live = false
     let timer
@@ -112,7 +114,7 @@ export const hold = (port, host, { patience = 30000 } = {}) =>
       if (request.headers['x-holding'] === 'ask') {
         response.writeHead(204, {
           'Cache-Control': 'no-store',
-          ...(live ? {} : { 'X-Holding': encodeURIComponent(line) }),
+          ...(live ? {} : { 'X-Holding': encodeURIComponent(trouble || line) }),
         })
         response.end()
         return
@@ -121,9 +123,9 @@ export const hold = (port, host, { patience = 30000 } = {}) =>
         response.writeHead(200, {
           'Content-Type': 'text/html; charset=utf-8',
           'Cache-Control': 'no-store',
-          'X-Holding': encodeURIComponent(line),
+          'X-Holding': encodeURIComponent(trouble || line),
         })
-        response.end(page.replace('<p></p>', `<p>${line}</p>`))
+        response.end(page.replace('<p></p>', `<p>${trouble || line}</p>`))
         return
       }
       const { method, url: path, headers } = request
@@ -176,10 +178,19 @@ export const hold = (port, host, { patience = 30000 } = {}) =>
         // while the next request goes out.
         if (asking.size && Date.now() - last < patience) return
         last = Date.now()
+        // The oldest is given up on, so they never pile up.
+        if (asking.size >= 3) [...asking][0].destroy()
         const request = ask(
           { ...nuxt, path: '/' },
-          (html) => {
-            if (live || !worthShowing(html)) return
+          (html, status) => {
+            if (live) return
+            // Nuxt's own page for an error it could not render has no mark to
+            // know it by. The next answer may be the site, so it asks again.
+            trouble =
+              status >= 500
+                ? `Nuxt answered with an error (${status}). The terminal says why.`
+                : ''
+            if (!worthShowing(html)) return
             live = true
             stopAsking()
           },

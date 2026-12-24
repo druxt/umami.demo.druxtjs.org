@@ -145,3 +145,48 @@ test('a request Nuxt never answers does not keep the loading page up', async () 
     nuxt.close()
   }
 })
+
+test('an error Nuxt cannot render is named, until the site answers', async () => {
+  let broken = true
+  const nuxt = http.createServer((request, response) => {
+    response.writeHead(broken ? 500 : 200)
+    response.end(broken ? '<h1>TypeError</h1>' : 'window.__NUXT__')
+  })
+  await new Promise((resolve) => nuxt.listen(0, '127.0.0.1', resolve))
+  const front = await hold(0, '127.0.0.1')
+  try {
+    front.watch(nuxt.address().port)
+    const named = await until(async () => {
+      const answer = await get(front.port)
+      return answer.body.includes('an error (500)') && answer
+    })
+    assert.match(decodeURIComponent(named.headers['x-holding']), /terminal/)
+    broken = false
+    await until(async () => !(await get(front.port)).headers['x-holding'])
+  } finally {
+    front.close()
+    nuxt.close()
+  }
+})
+
+test('requests Nuxt never answers do not pile up', async () => {
+  let open = 0
+  let most = 0
+  let asked = 0
+  const nuxt = http.createServer((request, response) => {
+    asked++
+    most = Math.max(most, ++open)
+    response.on('close', () => open--)
+  })
+  await new Promise((resolve) => nuxt.listen(0, '127.0.0.1', resolve))
+  const front = await hold(0, '127.0.0.1', { patience: 0 })
+  try {
+    front.watch(nuxt.address().port)
+    await until(() => asked > 5)
+    // One given up on may still be closing as the next arrives.
+    assert.ok(most <= 4, `${most} were open at once`)
+  } finally {
+    front.close()
+    nuxt.close()
+  }
+})
