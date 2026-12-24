@@ -69,7 +69,7 @@ function buildLlmsTxt(docs, { origin }) {
     ),
     listItem(
       'Source code',
-      'https://github.com/druxt/umami.demo.druxtjs.org',
+      'https://github.com/druxt/druxt-example-umami',
       'This demo, frontend and Drupal backend, in one repository.'
     ),
     listItem(

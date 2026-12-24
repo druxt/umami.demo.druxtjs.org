@@ -2,7 +2,7 @@
 
 > Drupal Umami installation profile + DruxtSite
 
-[![ci](https://github.com/druxt/umami.demo.druxtjs.org/actions/workflows/test.yml/badge.svg)](https://github.com/druxt/umami.demo.druxtjs.org/actions/workflows/test.yml)
+[![ci](https://github.com/druxt/druxt-example-umami/actions/workflows/ci.yml/badge.svg)](https://github.com/druxt/druxt-example-umami/actions/workflows/ci.yml)
 [![storybook](https://raw.githubusercontent.com/storybooks/brand/master/badge/badge-storybook.svg)](https://storybook.umami.demo.druxtjs.org/)
 
 This is a demonstration of how to create a DruxtSite using the Drupal 9 Umami installation profile.
@@ -56,10 +56,10 @@ The mock holds what a stock Umami records. `nuxt/mock/` adds the `/es` routes, t
 
 Open the whole demo, its Drupal backend, Nuxt frontend and demo content, in a dev container:
 
-[![Open in DevPod!](https://devpod.sh/assets/open-in-devpod.svg)](https://devpod.sh/open#https://github.com/druxt/umami.demo.druxtjs.org)
+[![Open in DevPod!](https://devpod.sh/assets/open-in-devpod.svg)](https://devpod.sh/open#https://github.com/druxt/druxt-example-umami)
 
 ---
 
 ## License
 
-[MIT](https://github.com/druxt/umami.demo.druxtjs.org/blob/develop/LICENSE)
+[MIT](https://github.com/druxt/druxt-example-umami/blob/develop/LICENSE)
