@@ -115,6 +115,9 @@ lint:
     - section_start "live" "Umami Go engine tests"
     - yarn test:live
     - section_end "live"
+    - section_start "unit" "Unit tests"
+    - yarn test:unit
+    - section_end "unit"
 
 # The root ESLint config: the tooling's own config files and scripts.
 lint:root:
@@ -525,6 +528,54 @@ test:e2e:
       - e2e/test-results/
       - start.log
       - drupal.log
+    reports:
+      junit: e2e/results/junit.xml
+    expire_in: 1 week
+
+# The site on the Umami mock, with no Drupal: what `yarn dev` starts on a
+# fresh clone. The smoke spec is the one test:e2e runs against a provisioned
+# Drupal too, so the two backends are held to the same pages.
+#
+# The image is Node 16 on Debian 12. The default Node 16 image is on Debian
+# 10, whose package archive is gone, so the browser's system libraries would
+# not install there.
+test:mock:
+  extends: .node
+  image: node:16.20.2-bookworm
+  stage: test
+  needs: []
+  variables:
+    MOCK_SITE: http://127.0.0.1:3000
+  script:
+    - section_start "dev" "Starting the site on the mock"
+    - |
+      # A Drupal named in the project's variables would be used in its place.
+      unset BASE_URL DRUXT_BASE_URL
+      HOST=127.0.0.1 yarn dev --port 3000 > "$CI_PROJECT_DIR/dev.log" 2>&1 &
+      for attempt in $(seq 1 90); do
+        status="$(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$MOCK_SITE/en" || true)"
+        [ "$status" = "200" ] && break
+        sleep 5
+      done
+      if [ "$status" != "200" ]; then
+        echo "The site never answered /en with a 200 (last: $status)." >&2
+        tail -n 60 "$CI_PROJECT_DIR/dev.log" >&2
+        exit 1
+      fi
+    - section_end "dev"
+    - !reference [.node20, script]
+    - section_start "smoke" "Running the smoke spec"
+    - |
+      export PATH="/opt/node20/bin:$PATH"
+      cd "$CI_PROJECT_DIR/e2e"
+      CI=1 E2E_BASE_URL="$MOCK_SITE" npx playwright test specs/smoke.spec.js --project desktop
+    - section_end "smoke"
+  artifacts:
+    when: always
+    paths:
+      - e2e/results/
+      - e2e/test-results/
+      - dev.log
     reports:
       junit: e2e/results/junit.xml
     expire_in: 1 week

@@ -5,6 +5,7 @@
   "scripts": {
     "test": "playwright test",
     "test:a11y": "playwright test specs/a11y.spec.js",
+    "test:smoke": "playwright test specs/smoke.spec.js --project desktop",
     "lighthouse": "lhci autorun --config=lighthouserc.js"
   },
   "devDependencies": {

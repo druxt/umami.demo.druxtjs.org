@@ -3,6 +3,12 @@ import { drupalOrigin, liveOrigin, siteOrigin } from './lib/site'
 
 const baseUrl = process.env.BASE_URL || 'http://druxt-js-demo-umami.ddev.site'
 
+// The Umami mock answers Drupal's APIs and nothing more: it has no admin
+// screens, and none of druxt_umami's routes. scripts/dev.mjs sets this when
+// it starts the mock, and everything the site leaves out there is decided
+// from it in this file.
+const mock = process.env.DRUXT_MOCK === '1'
+
 // GA4 for the demo sites, as a plain gtag.js snippet: the Nuxt analytics
 // modules need Universal Analytics or Nuxt 3. Lagoon types only `main` as
 // production, and the hostname check keeps its Lagoon routes out too.
@@ -182,6 +188,9 @@ export default {
     // Where the live socket opens, when not on the page's own host: read when
     // each page generates, so a reused webpack build still names it.
     socketsOrigin: liveOrigin(),
+    // Whether the backend can put the demo back: druxt_umami's reset route,
+    // which the mock does not have.
+    demoReset: !mock,
   },
 
   // Modules (https://go.nuxtjs.dev/config-modules)
@@ -230,8 +239,9 @@ export default {
     ],
     // Last: it puts the site's page on the router's routes, which exist
     // once the modules above have added them. It also writes robots.txt,
-    // sitemap.xml, llms.txt and llms-full.txt into the export.
-    '~/modules/admin-routes',
+    // sitemap.xml, llms.txt and llms-full.txt into the export. The mock has
+    // no admin screens to route to.
+    ...(mock ? [] : ['~/modules/admin-routes']),
     '~/modules/seo-files',
   ],
 
@@ -252,11 +262,16 @@ export default {
     strategies: {
       // A Drupal session already open in the browser, from Drupal's own
       // login form, is ended by druxt_umami's route rather than refusing a
-      // sign-in with the right password.
+      // sign-in with the right password. The mock has no such route, so
+      // there that sign-in is refused.
       'drupal-password': {
         endpoints: {
-          sessionLogout: '/druxt-umami/session/end',
-          sessionLogoutMethod: 'post',
+          ...(mock
+            ? {}
+            : {
+                sessionLogout: '/druxt-umami/session/end',
+                sessionLogoutMethod: 'post',
+              }),
           csrfToken: '/session/token',
         },
       },
@@ -294,8 +309,9 @@ export default {
   // Druxt Configuration
   druxt: {
     // Drupal's admin is served on this origin, by server/start.js through
-    // druxt-admin's proxy, so its links stay here.
-    admin: { mode: 'proxy' },
+    // druxt-admin's proxy, so its links stay here. The mock has no admin to
+    // proxy.
+    admin: { mode: mock ? 'link' : 'proxy' },
 
     // The config page the share links come from: $druxtConfigPages.get('druxt_demo').
     configPages: { pages: ['druxt_demo'] },
@@ -388,5 +404,5 @@ export default {
 
   storybook,
 
-  telemetry: true,
+  telemetry: !mock,
 }

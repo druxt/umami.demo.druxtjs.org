@@ -33,9 +33,28 @@ export default function (moduleOptions = {}) {
   // comes later in the list. Fed without waiting, it was a race the index lost.
   this.nuxt.hook('build:before', async () => {
     // Load settings data from the Drupal Search API Lunr module.
-    const { data } = await axios.get(
-      this.options.druxt.baseUrl + '/js-search/settings'
-    )
+    const settings = this.options.druxt.baseUrl + '/js-search/settings'
+    let data
+    try {
+      ;({ data } = await axios.get(settings))
+    } catch (error) {
+      // A backend without the module has no feed, and answers 404. The site
+      // builds with no index, and the search bar says search is unavailable.
+      // Any other failure still fails the build, which the start script
+      // tries again. On Lagoon a 404 does too: that Drupal has the module, so
+      // the feed is missing by mistake and the site would go live without it.
+      if (
+        (error.response || {}).status !== 404 ||
+        process.env.LAGOON_ENVIRONMENT_TYPE
+      ) {
+        throw error
+      }
+      // eslint-disable-next-line no-console
+      console.warn(
+        `search-api-lunr: no search feed at ${settings} (404). The site builds without a search index.`
+      )
+      return
+    }
 
     if (!data.servers[server] || !data.servers[server].indexes[index]) {
       return

@@ -7187,6 +7187,16 @@ decode-uri-component@^0.2.0:
   resolved "https://registry.npmjs.org/decode-uri-component/-/decode-uri-component-0.2.0.tgz"
   integrity sha512-hjf+xovcEn31w/EUYdTXQh/8smFL/dzYjohQGEIgjyNavaJfBY2p5F527Bo1VPATxv0VYTUC2bOcXvqFwk78Og==
 
+decoupled-drupal-mock-umami@1.0.0-alpha.5:
+  version "1.0.0-alpha.5"
+  resolved "https://registry.yarnpkg.com/decoupled-drupal-mock-umami/-/decoupled-drupal-mock-umami-1.0.0-alpha.5.tgz#53e8ff34dee010189da693541b0eb544fe4a643e"
+  integrity sha512-1GYflFSmO5JGtc9Ne7YvplhIE8ByStDTA41viCo5ecYVR+ZVMIx1T3OiZ8b+C5NYTtgCBJphXiDY2ZNT4xnIvg==
+
+decoupled-drupal-mock@1.0.0-alpha.5:
+  version "1.0.0-alpha.5"
+  resolved "https://registry.yarnpkg.com/decoupled-drupal-mock/-/decoupled-drupal-mock-1.0.0-alpha.5.tgz#085338f1b79588d1a4ccb268da3f59d086df270a"
+  integrity sha512-J+rnfQ0XskVI04AhGU7qQfiK2djtsTMGSbPtUkkFXHw7VLWrn3AdiQhWiz7tm+JIZw/bdHuP7pWxGoZP8Vw7yA==
+
 dedent@^0.7.0:
   version "0.7.0"
   resolved "https://registry.npmjs.org/dedent/-/dedent-0.7.0.tgz"
