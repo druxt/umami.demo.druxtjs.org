@@ -241,8 +241,8 @@ commitlint:
 #
 # --- Preview ---
 #
-# A browsable copy of the site per branch, at
-#   http://druxt.pages.gitlab.local/umami.demo.druxtjs.org/<branch-slug>/
+# A browsable copy of the site per branch, on GitLab Pages under the branch's
+# slug.
 #
 # `pages.path_prefix` keeps each branch's deployment separate rather than
 # overwriting one shared site (GitLab 16.7+; this instance is 18.9).
