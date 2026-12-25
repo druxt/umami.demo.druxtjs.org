@@ -10,8 +10,8 @@ const baseUrl = process.env.BASE_URL || 'http://druxt-js-demo-umami.ddev.site'
 const mock = process.env.DRUXT_MOCK === '1'
 
 // GA4 for the demo sites, as a plain gtag.js snippet: the Nuxt analytics
-// modules need Universal Analytics or Nuxt 3. Lagoon types only `main` as
-// production, and the hostname check keeps its Lagoon routes out too.
+// modules need Universal Analytics or Nuxt 3. Lagoon types only the live
+// branch as production, and the hostname check keeps its Lagoon routes out too.
 const GA_MEASUREMENT_ID = 'G-FZN8SH6YQR'
 const GA_HOSTNAME = 'umami.demo.druxtjs.org'
 const analytics = process.env.LAGOON_ENVIRONMENT_TYPE === 'production'

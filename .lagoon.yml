@@ -6,7 +6,8 @@ project: druxtjs-org-demo-umami
 # The whole demo is one environment: Drupal, the site and Storybook together,
 # so the production environment keeps all of it awake.
 environments:
-  main:
+  # The branch of the latest Druxt line. It is the live site.
+  '1.0.x':
     routes:
       - app:
           - umami.demo.druxtjs.org
